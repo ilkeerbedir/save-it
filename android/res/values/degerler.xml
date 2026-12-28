@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="ad">Save It!</string>
+    <!-- Uygulama her zaman koyu; telefonun açık teması görünüşü değiştirmez. Renkler renkler.xml'de. -->
+    <style name="TemaTemel" parent="@android:style/Theme.DeviceDefault">
+        <item name="android:windowNoTitle">true</item>
+        <item name="android:windowActionBar">false</item>
+        <item name="android:windowBackground">@color/ust</item>
+        <item name="android:statusBarColor">@color/ust</item>
+        <item name="android:navigationBarColor">@color/alt</item>
+        <item name="android:windowLightStatusBar">false</item>
+        <item name="android:windowLightNavigationBar">false</item>
+    </style>
+    <style name="Tema" parent="TemaTemel" />
+</resources>

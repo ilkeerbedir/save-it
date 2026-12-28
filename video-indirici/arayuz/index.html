@@ -1,0 +1,567 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#111113">
+<title>Save It!</title>
+<link rel="icon" type="image/png" href="/arayuz/ikon.png">
+<link rel="apple-touch-icon" href="/arayuz/ikon.png">
+<link rel="manifest" crossorigin="use-credentials" href="/arayuz/uygulama.webmanifest">
+<style>
+  @font-face { font-family: Roboto; src: url(/arayuz/yazi/roboto-latin.woff2) format("woff2"); font-weight: 100 900; }
+  @font-face { font-family: Roboto; src: url(/arayuz/yazi/roboto-latin-ext.woff2) format("woff2"); font-weight: 100 900;
+    unicode-range: U+0100-0130, U+0132-0151, U+0154-02BA, U+1E00-1E9F, U+20A0-20C0; }
+  @font-face { font-family: "Open Sans"; src: url(/arayuz/yazi/open-sans-latin.woff2) format("woff2"); font-weight: 300 800; }
+  @font-face { font-family: "Open Sans"; src: url(/arayuz/yazi/open-sans-latin-ext.woff2) format("woff2"); font-weight: 300 800;
+    unicode-range: U+0100-0130, U+0132-0151, U+0154-02BA, U+1E00-1E9F, U+20A0-20C0; }
+
+  /* Renkler ve köşe tasarim.js'ten gelir, tasarimUygula() buraya yazar.
+     Yazı boyları: 14 açıklama, 16 gövde, 19 bölüm başlığı. Kalın tek öğe logo. */
+  :root {
+    color-scheme: dark;
+    --yazi: #f5f5f6; --ikincil: #d1d2d7; --soluk: #b4b6be; --cizgi: #ffffff14; --uyari: #ffb0b0;
+    --egri: cubic-bezier(.2, .78, .23, 1);
+    --yan: 32px;
+    --tip: Roboto, Arial, sans-serif;
+  }
+  :root[data-yazi="open"] { --tip: "Open Sans", Arial, sans-serif; }
+  :root[data-yazi="sistem"] { --tip: system-ui, sans-serif; }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; }
+  [hidden] { display: none !important; }
+  html { background: var(--gecmis-alt); scrollbar-width: thin; scrollbar-color: #515258 transparent; }
+  body {
+    font: 400 16px/1.45 var(--tip); color: var(--yazi);
+    min-height: 100dvh; display: flex; flex-direction: column;
+    -webkit-font-smoothing: antialiased; -webkit-tap-highlight-color: transparent;
+  }
+  button, input, select { font: inherit; color: inherit; background: none; border: 0; padding: 0; min-width: 0; }
+  button { cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 8px; touch-action: manipulation;
+    transition: background-color .15s, color .15s; }
+  button:disabled { cursor: default; opacity: .5; }
+  :focus-visible { outline: 2px solid var(--yazi); outline-offset: 2px; }
+  h1:focus { outline: 0; }
+  svg { display: block; width: 100%; height: 100%; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+  .sim { display: inline-block; flex: none; width: 20px; height: 20px; }
+  .maske { background: currentColor; -webkit-mask: var(--m) center / contain no-repeat; mask: var(--m) center / contain no-repeat; }
+  .sim img { width: 100%; height: 100%; object-fit: contain; display: block; }
+  .orta { width: min(100% - var(--yan) * 2, 820px); margin-inline: auto; }
+  .gizli { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .sade { min-height: 44px; font-size: 14px; color: var(--ikincil); border-radius: var(--kose); }
+  .kare { width: 44px; height: 44px; flex: none; border-radius: var(--kose); color: var(--ikincil); }
+
+  /* Açılış: logo ortada belirir, sonra üst çubuktaki yerine kayarken ekran yumuşakça açılır. */
+  #acilis { position: fixed; inset: 0; z-index: 9; display: grid; place-items: center; background: var(--ust); }
+  #acilis img { width: 180px; display: block; transform-origin: 0 0; }
+  #acilis[data-bitti] { pointer-events: none; }
+  #acilis.belir img { animation: belir .7s var(--egri) both; }
+  @keyframes belir { from { opacity: 0; } }
+  header .kare, .indirme .orta, .gecmis > * { transition: opacity .55s ease-out .3s; }   /* logo önlerinden geçtikten sonra */
+  .aciliyor header .kare, .aciliyor .indirme .orta, .aciliyor .gecmis > * { opacity: 0; }
+
+  /* 1. Üst çubuk */
+  header { background: var(--ust); padding-top: env(safe-area-inset-top); }
+  header .orta { min-height: 60px; display: flex; align-items: center; justify-content: space-between; }
+  .ad { height: 24px; width: auto; display: block; }
+  #ayarlar { margin-right: -11px; }
+  #ayarlar .sim { width: 22px; height: 22px; }
+
+  /* 2. İndirme alanı */
+  .indirme { background: linear-gradient(165deg, var(--alan-ust), var(--alan-alt)); }
+  .indirme .orta { padding: 14px 0 32px; }
+  .sekmeler { position: relative; display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); box-shadow: inset 0 -1px #ffffff20; touch-action: pan-y; }
+  .sekmeler button { min-height: 62px; gap: 10px; font-weight: 500; color: #c1c3ca; }
+  .sekmeler button[aria-selected="true"] { color: #fff; }
+  .sekmeler .sim { width: 23px; height: 23px; }
+  .cizgi { position: absolute; bottom: 0; height: 2px; left: var(--bas); right: var(--son); background: var(--vurgu); pointer-events: none; }
+  /* Gidilen yöndeki uç önce, arkadaki uç 42 ms sonra yola çıkar. */
+  .cizgi.ileri { transition: right 270ms var(--egri), left 270ms var(--egri) 42ms, background-color 270ms; }
+  .cizgi.geri { transition: left 270ms var(--egri), right 270ms var(--egri) 42ms, background-color 270ms; }
+  form { margin-top: 24px; }
+  .giris { display: flex; align-items: center; gap: 12px; min-height: 56px; padding: 5px 5px 5px 15px; background: var(--ust); border: 1px solid #ffffff1f; border-radius: var(--kose); cursor: text; }
+  .giris:focus-within { border-color: var(--vurgu); }
+  .giris > .sim { color: var(--soluk); }
+  .giris input { flex: 1; height: 44px; outline: 0; text-overflow: ellipsis; }
+  .giris input::placeholder { color: #acafb7; opacity: 1; }
+  .giris input::-webkit-search-cancel-button { display: none; }
+  #yapistir { height: 44px; padding: 0 12px 0 15px; flex: none; position: relative; border-radius: var(--kose); }
+  #yapistir::before { content: ""; position: absolute; left: 0; top: 10px; bottom: 10px; width: 1px; background: #ffffff24; }
+  #yapistir .sim { width: 17px; height: 17px; }
+  .uyari { margin-top: 10px; font-size: 14px; color: var(--uyari); }
+  .secenekler { display: flex; gap: 10px; margin-top: 12px; }
+  .secenekler button { height: 48px; border-radius: var(--kose); }
+  .sec { width: 124px; padding: 0 13px; justify-content: space-between; background: color-mix(in srgb, var(--alan-alt) 89%, #fff); white-space: nowrap; }
+  .sec .sim { width: 16px; height: 16px; color: #d0d1d5; }
+  #indir { width: 190px; margin-left: auto; background: #f2f3f5; color: #191a1c; font-weight: 500; }
+
+  /* 3. Geçmiş */
+  .gecmis { flex: 1; background: linear-gradient(180deg, var(--gecmis-ust), var(--gecmis-alt) 420px); padding: 24px 0 calc(32px + env(safe-area-inset-bottom)); }
+  .bas { display: flex; align-items: center; justify-content: space-between; min-height: 44px; }
+  h1, h2 { font-size: 19px; font-weight: 500; line-height: 1.3; }
+  .bas .sim { width: 17px; height: 17px; }
+  ul { list-style: none; padding: 0; }
+  li + li { border-top: 1px solid var(--cizgi); }
+  .satir { width: 100%; gap: 14px; padding: 14px 0; justify-content: flex-start; text-align: left; border-radius: var(--kose); }
+  .kapak { position: relative; flex: none; width: 128px; aspect-ratio: 16 / 9; border-radius: var(--kose); overflow: hidden; background: color-mix(in srgb, var(--gecmis-ust) 94%, #fff); color: #85888f; display: grid; place-items: center; }
+  .kapak img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  .kapak time { position: absolute; right: 4px; bottom: 4px; padding: 0 4px; font-size: 14px; line-height: 19px; color: #fff; background: #0b0b0cdb; border-radius: 3px; font-variant-numeric: tabular-nums; }
+  .bilgi { flex: 1; min-width: 0; display: block; }
+  .baslik { font-weight: 500; line-height: 1.35; overflow-wrap: anywhere; overflow: hidden; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
+  .alt { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 7px; margin-top: 4px; font-size: 14px; color: var(--soluk); font-variant-numeric: tabular-nums; }
+  .alt .sim { width: 16px; height: 16px; }
+  .gun { font-size: 14px; color: var(--soluk); flex: none; }
+  .daha { flex: none; width: 24px; margin-right: -7px; color: #c9cbd1; }
+  .bos { padding: 18px 0; color: var(--soluk); }
+
+  /* Süren indirmeler */
+  #isler:not(:empty) { margin-bottom: 14px; }
+  .is { display: flex; align-items: flex-start; gap: 8px; padding: 12px 0; }
+  .is .kare { margin: -8px -11px 0 0; }
+  .is .hata { color: var(--uyari); }
+  .iz { height: 2px; margin-top: 10px; background: #ffffff1c; }
+  .iz div { height: 100%; background: var(--vurgu); transform-origin: 0 0; transition: transform .4s linear; }
+  .islem { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+  .kucuk { min-height: 44px; padding: 0 14px; background: color-mix(in srgb, var(--gecmis-ust) 87%, #fff); border-radius: var(--kose); }
+
+  /* Pencere ve bildirim */
+  dialog { width: min(100% - 32px, 440px); max-height: 88dvh; margin: auto; padding: 14px 22px 22px; border: 1px solid #ffffff1a; border-radius: var(--kose); background: color-mix(in srgb, var(--gecmis-ust) 97%, #fff); color: var(--yazi); overflow-y: auto; }
+  dialog::backdrop { background: #0b0c0eb0; }
+  dialog .bas { margin-bottom: 6px; }
+  dialog .bas .kare { margin-right: -11px; }
+  dialog .bas .sim { width: 20px; height: 20px; }
+  .ayar { width: 100%; min-height: 54px; display: flex; align-items: center; justify-content: space-between; gap: 12px; border-top: 1px solid #ffffff18; text-align: left; }
+  .ayar small { font-size: 14px; color: var(--soluk); margin-right: auto; }
+  .ayar small:last-child { margin-right: 0; }
+  .ayar select { min-height: 44px; text-align: right; cursor: pointer; } .ayar option { background: #24252a; }
+  .ayar input { appearance: none; flex: none; width: 40px; height: 24px; border-radius: 12px; background: #56585f; cursor: pointer; transition: background .18s; }
+  .ayar input::before { content: ""; display: block; width: 18px; height: 18px; margin: 3px; border-radius: 50%; background: #fff; transition: transform .2s var(--egri); }
+  .ayar input:checked { background: #eeeff1; } .ayar input:checked::before { transform: translateX(16px); background: #191a1d; }
+  .ayrinti .kapak { width: 100%; margin: 6px 0 14px; }
+  .ayrinti p { margin-top: 4px; font-size: 14px; color: var(--soluk); overflow-wrap: anywhere; }
+  .ayrinti .baslik { display: block; font-size: 16px; color: var(--yazi); }
+  .genis { width: 100%; min-height: 48px; margin-top: 18px; background: color-mix(in srgb, var(--gecmis-ust) 87%, #fff); border-radius: var(--kose); }
+  #bildirim { position: fixed; left: 50%; bottom: calc(20px + env(safe-area-inset-bottom)); transform: translateX(-50%); width: max-content; max-width: calc(100% - 36px); display: flex; align-items: center; gap: 16px; padding: 4px 16px; min-height: 48px; background: #f2f3f5; color: #191a1c; border-radius: var(--kose); box-shadow: 0 6px 22px #0007; z-index: 5; }
+  #bildirim button { min-height: 44px; font-weight: 500; text-decoration: underline; text-underline-offset: 3px; flex: none; }
+
+  @media (hover: hover) {
+    .kare:hover, .satir:hover { background-color: #ffffff09; } .kare:hover, .sade:hover, .sekmeler button:hover { color: #fff; }
+    .sec:hover, .kucuk:hover, .genis:hover { background-color: color-mix(in srgb, var(--gecmis-ust) 80%, #fff); } #indir:hover { background-color: #fff; }
+  }
+  @media (max-width: 640px) {
+    :root { --yan: 18px; }
+    .indirme .orta { padding: 4px 0 24px; }
+    .sekmeler button { flex-direction: column; gap: 5px; min-height: 80px; }
+    form { margin-top: 20px; }
+    .secenekler { gap: 8px; }
+    .sec { flex: 1; width: auto; padding: 0 12px; }
+    #indir { flex: 1.35; width: auto; }
+    .gecmis { padding-top: 14px; }
+    .kapak { width: 112px; } .satir { gap: 12px; }
+    .gun, .satir .platform-ad { display: none; }
+  }
+  @media (max-width: 359px) {
+    .sekmeler { margin-inline: -10px; }
+    .giris { padding-left: 11px; gap: 9px; } #yapistir .sim { display: none; } #yapistir { padding-inline: 11px 9px; }
+    .secenekler { gap: 6px; } .sec { padding: 0 9px; } .kapak { width: 88px; } .satir { gap: 10px; }
+  }
+  @media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition: none !important; animation: none !important; } }
+  .duragan *, .duragan *::before, .duragan *::after { transition: none !important; animation: none !important; }
+</style>
+</head>
+<body class="aciliyor">
+
+<div id="acilis" aria-hidden="true"><img src="/arayuz/logo.png" alt=""></div>
+
+<header><div class="orta">
+  <img class="ad" id="ad" src="/arayuz/logo.png" alt="">
+  <button class="kare" id="ayarlar" type="button" aria-label="Ayarlar" data-sim="ayar"></button>
+</div></header>
+
+<main class="indirme" id="indirme"><div class="orta">
+  <div class="sekmeler" role="tablist" aria-label="Platform"></div>
+  <form id="form" role="tabpanel" novalidate>
+    <div class="giris">
+      <span data-sim="baglanti"></span>
+      <input id="link" type="url" inputmode="url" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="go" maxlength="3000" aria-describedby="uyari">
+      <button type="button" id="yapistir" hidden><span data-sim="pano"></span>Yapıştır</button>
+      <button type="button" class="kare" id="sil" aria-label="Bağlantıyı temizle" data-sim="kapat" hidden></button>
+    </div>
+    <p class="uyari" id="uyari" role="alert" hidden></p>
+    <div class="secenekler">
+      <button type="button" class="sec" id="bicim" aria-haspopup="dialog"><span></span><span data-sim="asagi"></span></button>
+      <button type="button" class="sec" id="kalite" aria-haspopup="dialog"><span></span><span data-sim="asagi"></span></button>
+      <button id="indir"><span data-sim="indir"></span><span id="indir-yazi"></span></button>
+    </div>
+  </form>
+</div></main>
+
+<section class="gecmis" aria-labelledby="gecmis-bas"><div class="orta">
+  <div id="ana">
+    <div id="isler" aria-live="polite"></div>
+    <div class="bas"><h2 id="gecmis-bas"></h2><button class="sade" id="tumu" type="button" hidden>Tümünü gör<span data-sim="ileri"></span></button></div>
+    <ul id="son"></ul>
+  </div>
+  <div id="hepsi" hidden>
+    <div class="bas"><button class="sade" id="don" type="button"><span data-sim="geri"></span>Geri</button><button class="sade" id="temizle" type="button">Geçmişi temizle</button></div>
+    <h1 id="hepsi-bas" tabindex="-1" style="margin:10px 0 14px">İndirilenler</h1>
+    <div class="giris" style="margin-bottom:8px"><span data-sim="ara"></span><input id="ara" type="search" placeholder="Başlık veya platform ara" aria-label="İndirilenlerde ara" autocomplete="off"></div>
+    <ul id="liste"></ul>
+  </div>
+</div></section>
+
+<dialog id="pencere" aria-labelledby="pencere-bas"><div class="bas"><h2 id="pencere-bas"></h2><button class="kare" id="pencere-kapat" type="button" aria-label="Kapat" data-sim="kapat"></button></div><div id="pencere-ic"></div></dialog>
+<div id="bildirim" hidden><span role="status"></span><button type="button"></button></div>
+
+<script src="/arayuz/tasarim.js"></script>
+<script>
+const uygulama = window.Android;   // Android uygulamasının içindeysek var, tarayıcıda yok
+const $ = s => document.querySelector(s);
+
+/* ---- simgeler ---- */
+const SIMGELER = {
+  // Platformlar: yatay ekran, üst üste gönderiler, konuşma balonu, dikey ekran
+  youtube: '<rect x="2" y="4" width="20" height="13.500" rx="2.500"/><path d="M8 21h8"/>',
+  instagram: '<rect x="2.500" y="7.500" width="14" height="14" rx="2.500"/><path d="M7 3.500h11a3 3 0 0 1 3 3v11"/>',
+  twitter: '<path d="M5 3.500h14A2.500 2.500 0 0 1 21.500 6v8a2.500 2.500 0 0 1-2.500 2.500h-7L6.500 21v-4.500H5A2.500 2.500 0 0 1 2.500 14V6A2.500 2.500 0 0 1 5 3.500Z"/>',
+  tiktok: '<rect x="6" y="2" width="12" height="20" rx="2.500"/><path d="M10.500 18.500h3"/>',
+  ayar: '<path d="M4 7h9m5 0h2M4 17h2m5 0h9"/><circle cx="15.500" cy="7" r="2.500"/><circle cx="8.500" cy="17" r="2.500"/>',
+  baglanti: '<path d="M10 13a5 5 0 0 0 7.500.500l3-3a5 5 0 0 0-7-7L12 5m2 6a5 5 0 0 0-7.500-.500l-3 3a5 5 0 0 0 7 7L12 19"/>',
+  pano: '<rect x="8" y="2" width="8" height="5" rx="1.500"/><path d="M8 4.500H6a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-13a2 2 0 0 0-2-2h-2"/>',
+  indir: '<path stroke-width="2" d="M12 3v12m-5-5 5 5 5-5M3.500 15v3.500a2 2 0 0 0 2 2h13a2 2 0 0 0 2-2V15"/>',
+  asagi: '<path d="m6 9.500 6 5.500 6-5.500"/>', ileri: '<path d="m9 6 6 6-6 6"/>', geri: '<path d="m15 6-6 6 6 6"/>',
+  kapat: '<path d="m6 6 12 12M18 6 6 18"/>', tamam: '<path stroke-width="2" d="m4 12 5 5L20 6"/>', ara: '<circle cx="10.500" cy="10.500" r="7"/><path d="m16 16 5 5"/>',
+  daha: '<g fill="currentColor" stroke="none"><circle cx="12" cy="5" r="1.800"/><circle cx="12" cy="12" r="1.800"/><circle cx="12" cy="19" r="1.800"/></g>',
+};
+let logolar = [], ozelSimge = {};   // ozelSimge: portalda yüklenen sekme simgeleri
+function sim(ad) {
+  const s = document.createElement("span");
+  s.className = "sim"; s.setAttribute("aria-hidden", "true");
+  if (ozelSimge[ad]) { s.className += " maske"; s.style.setProperty("--m", `url("${ozelSimge[ad]}")`); }
+  else if (logolar.includes(ad)) { const i = new Image(); i.src = `/logo/${ad}`; i.alt = ""; s.append(i); }
+  else s.innerHTML = `<svg viewBox="0 0 24 24">${SIMGELER[ad]}</svg>`;
+  return s;
+}
+for (const e of document.querySelectorAll("[data-sim]")) e.tagName === "SPAN" ? e.replaceWith(sim(e.dataset.sim)) : e.append(sim(e.dataset.sim));
+
+/* Küçük yardımcı: h("p", { className: "alt" }, "yazı", başkaEleman). Yazılar her zaman düz metindir. */
+function h(etiket, ozellik = {}, ...cocuklar) {
+  const e = Object.assign(document.createElement(etiket), ozellik);
+  if (etiket === "button") e.type = "button";
+  e.append(...cocuklar.filter(c => c != null && c !== ""));
+  return e;
+}
+const sakla = (ad, deger) => { try { localStorage.setItem("saveit." + ad, JSON.stringify(deger)); } catch {} };
+const oku = (ad, yoksa) => { try { return JSON.parse(localStorage.getItem("saveit." + ad)) ?? yoksa; } catch { return yoksa; } };
+
+/* ---- tasarım ---- */
+const PLATFORMLAR = {
+  youtube:   { ad: "YouTube",   site: /(^|\.)(youtube\.com|youtu\.be)$/ },
+  instagram: { ad: "Instagram", site: /(^|\.)(instagram\.com|instagr\.am)$/ },
+  twitter:   { ad: "X",         site: /(^|\.)(twitter|x)\.com$/ },
+  tiktok:    { ad: "TikTok",    site: /(^|\.)tiktok\.com$/ },
+};
+let tasarim;
+function tasarimUygula(t) {
+  tasarim = t;
+  const kok = document.documentElement, r = t.renkler;
+  for (const [ad, renk] of [["ust", r.ust], ["alan-ust", r.alanUst], ["alan-alt", r.alanAlt], ["gecmis-ust", r.gecmisUst], ["gecmis-alt", r.gecmisAlt]])
+    kok.style.setProperty(`--${ad}`, renk);
+  kok.style.setProperty("--kose", `${t.kose}px`);
+  kok.dataset.yazi = oku("yazi", t.yazi);
+  document.querySelector("meta[name=theme-color]").content = r.ust;
+  $("#ad").alt = t.ad;
+  $("#indir-yazi").textContent = t.metin.dugme; $("#indir-yazi").hidden = !t.metin.dugme;   // boşsa sadece simge
+  $("#indir").setAttribute("aria-label", t.metin.dugme || "İndir");
+  ozelSimge = t.simgeler ?? {};
+  $("#gecmis-bas").textContent = t.metin.gecmis;
+  for (const { p, ad } of t.sekmeler) PLATFORMLAR[p].ad = ad;
+  sekmeleriKur();
+  gecmisiCiz();
+}
+const hareketAz = matchMedia("(prefers-reduced-motion: reduce)");
+document.body.classList.toggle("duragan", oku("duragan", false));
+
+/* ---- sekmeler ---- */
+const alan = $("#link"), uyari = $("#uyari");
+const taslak = { youtube: "", instagram: "", twitter: "", tiktok: "" };   // her sekmenin bağlantısı ayrı durur
+let secili = oku("sekme", "youtube"), sekmeler = [], cizgi;
+
+function sekmeleriKur() {
+  sekmeler = tasarim.sekmeler.filter(s => s.acik).map(({ p, ad }) => {
+    const d = h("button", { id: `sekme-${p}`, onclick: () => sekmeSec(p) }, sim(p), ad);
+    d.dataset.p = p; d.setAttribute("role", "tab"); d.setAttribute("aria-controls", "form");
+    return d;
+  });
+  cizgi = h("span", { className: "cizgi" });
+  $(".sekmeler").replaceChildren(...sekmeler, cizgi);
+  const ilk = sekmeler.some(s => s.dataset.p === secili) ? secili : sekmeler[0].dataset.p;
+  secili = null; sekmeSec(ilk);
+}
+function sekmeSec(p) {
+  const yeni = sekmeler.findIndex(s => s.dataset.p === p), eski = sekmeler.findIndex(s => s.dataset.p === secili);
+  if (yeni < 0 || p === secili) return;   // gizli sekme; bağlantı yine de iner
+  secili = p; sakla("sekme", p);
+  if (eski >= 0) cizgi.className = `cizgi ${yeni > eski ? "ileri" : "geri"}`;
+  cizgi.style.setProperty("--bas", `${yeni * 100 / sekmeler.length}%`);
+  cizgi.style.setProperty("--son", `${(sekmeler.length - 1 - yeni) * 100 / sekmeler.length}%`);
+  $("#indirme").style.setProperty("--vurgu", tasarim.renkler[p]);
+  sekmeler.forEach((s, n) => { s.setAttribute("aria-selected", n === yeni); s.tabIndex = n === yeni ? 0 : -1; });
+  $("#form").setAttribute("aria-labelledby", `sekme-${p}`);
+  alan.placeholder = `${PLATFORMLAR[p].ad} bağlantısı`; alan.setAttribute("aria-label", alan.placeholder);
+  alan.value = taslak[p];
+  alaniGuncelle();
+}
+$(".sekmeler").onkeydown = e => {
+  const n = sekmeler.findIndex(s => s.dataset.p === secili), son = sekmeler.length - 1;
+  const git = { ArrowRight: n === son ? 0 : n + 1, ArrowLeft: n ? n - 1 : son, Home: 0, End: son }[e.key];
+  if (git === undefined) return;
+  e.preventDefault(); sekmeSec(sekmeler[git].dataset.p); sekmeler[git].focus();
+};
+
+/* ---- bağlantı alanı ---- */
+const pano = uygulama ? async () => uygulama.panodanAl() : navigator.clipboard?.readText && (() => navigator.clipboard.readText());
+function alaniGuncelle() {
+  if (taslak[secili] !== undefined) taslak[secili] = alan.value;
+  $("#yapistir").hidden = !pano || !!alan.value;
+  $("#sil").hidden = !alan.value;
+  uyariVer("");
+}
+function uyariVer(metin) { uyari.textContent = metin; uyari.hidden = !metin; }
+function linkePlatform(metin) {
+  const m = metin.match(/https?:\/\/\S+/);
+  if (!m) return null;
+  try { const ev = new URL(m[0]).hostname; return Object.keys(PLATFORMLAR).find(p => PLATFORMLAR[p].site.test(ev)) ?? null; } catch { return null; }
+}
+/* Bağlantı başka platformunsa doğru sekmeye geçer; önceki sekmenin yazısı bozulmaz. */
+function yerlestir(metin) {
+  const p = linkePlatform(metin);
+  if (p && p !== secili && sekmeler.some(s => s.dataset.p === p)) { taslak[secili] = ""; sekmeSec(p); }
+  alan.value = metin; alaniGuncelle();
+}
+alan.oninput = () => { const p = linkePlatform(alan.value); p && p !== secili ? yerlestir(alan.value) : alaniGuncelle(); };
+$(".giris").onclick = e => { if (!e.target.closest("button")) alan.focus(); };
+$("#yapistir").onclick = async () => {
+  try { const m = (await pano()).trim(); m ? yerlestir(m) : bildir("Panoda bağlantı yok."); } catch { alan.focus(); }
+};
+$("#sil").onclick = () => { alan.value = ""; alaniGuncelle(); alan.focus(); };
+
+/* ---- biçim ve kalite ---- */
+const KALITELER = [[2160, "4K"], [1440, "QHD"], [1080, "Full HD"], [720, "HD, daha hızlı iner"], [480, "SD, en hızlısı"]], SES = [[320, "En iyi"], [192, ""], [128, "En küçük"]];
+const secim = { bicim: "MP4", video: 1080, ses: 192, ...oku("secim", {}) };
+const kaliteDegeri = () => secim.bicim === "MP3" ? secim.ses : secim.video;
+const kaliteYaz = k => secim.bicim === "MP3" ? `${k} kbps` : `${k}p`;
+function secimiGoster() {
+  $("#bicim span").textContent = secim.bicim; $("#bicim").setAttribute("aria-label", `Biçim: ${secim.bicim}`);
+  $("#kalite span").textContent = kaliteYaz(kaliteDegeri()); $("#kalite").setAttribute("aria-label", `Kalite: ${kaliteYaz(kaliteDegeri())}`);
+  sakla("secim", secim);
+}
+function secenekAc(baslik, liste, simdiki, sec) {
+  pencere(baslik, ...liste.map(([deger, yazi, not]) => {
+    const d = h("button", { className: "ayar", onclick: () => { sec(deger); secimiGoster(); pencereyiKapat(); } }, yazi, h("small", {}, not), deger === simdiki ? sim("tamam") : null);
+    d.setAttribute("aria-pressed", deger === simdiki); return d;
+  }));
+}
+$("#bicim").onclick = () => secenekAc("Dosya biçimi", [["MP4", "MP4", "Video"], ["WebM", "WebM", "Video, yoksa MP4 iner"], ["MP3", "MP3", "Sadece ses"]], secim.bicim, d => secim.bicim = d);
+$("#kalite").onclick = () => secim.bicim === "MP3"
+  ? secenekAc("Ses kalitesi", SES.map(([k, n]) => [k, `${k} kbps`, n]), secim.ses, d => secim.ses = d)
+  : secenekAc("Video kalitesi", KALITELER.map(([k, n]) => [k, `${k}p`, n]), secim.video, d => secim.video = d);
+
+/* ---- indirme ---- */
+const benim = new Map();   // bu ekrandan başlatılanlar bitince kendiliğinden kaydedilir: kimlik → istenen biçim
+let sayac = null;
+
+$("#form").onsubmit = async e => {
+  e.preventDefault();
+  if (!alan.value.trim()) return uyariVer("Önce bir video bağlantısı yapıştır.");
+  const p = secili;
+  if (await baslat(alan.value)) { taslak[p] = ""; if (secili === p) { alan.value = ""; alaniGuncelle(); } alan.blur(); }
+};
+async function baslat(link, bicim = secim.bicim, kalite = kaliteDegeri()) {
+  uyariVer(""); $("#indir").disabled = true;
+  try {
+    const y = await fetch("/api/indir", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ link, bicim, kalite }) });
+    const veri = await y.json();
+    if (!y.ok) { uyariVer(veri.hata); return false; }
+    benim.set(veri.id, { bicim, kalite });
+    yenile(); return true;
+  } catch {
+    uyariVer(uygulama ? "İndirme motoru yanıt vermiyor. Uygulamayı kapatıp yeniden aç." : "Programa ulaşılamıyor. Bilgisayarda açık olduğundan emin ol.");
+    return false;
+  } finally { $("#indir").disabled = false; }
+}
+function kaydet(is) {
+  const istenen = benim.get(is.id); benim.delete(is.id);
+  if (istenen?.bicim === "WebM" && is.bicim !== "WebM") bildir(`Bu videonun WebM'i yok, ${is.bicim} olarak indi.`);
+  if (uygulama) return is.dosyalar.forEach((ad, n) => uygulama.kaydet(is.id, n, ad));   // bitince kaydedildi() çağrılır
+  is.dosyalar.forEach((_, n) => setTimeout(() => {
+    const a = h("a", { href: `/api/dosya/${is.id}/${n}`, download: "" });
+    document.body.append(a); a.click(); a.remove();
+  }, n * 900));
+  setTimeout(yenile, 600 + is.dosyalar.length * 900);
+}
+
+/* ---- Android uygulamasının çağırdıkları ---- */
+window.kaydedildi = oldu => { if (!oldu) uyariVer("Dosya kaydedilemedi. Boş yer olduğundan emin olup bağlantıyı yeniden yapıştır."); yenile(); };
+window.paylasilan = metin => { ekran(false); yerlestir(metin); $("#form").requestSubmit(); };
+window.girisTamam = async platform => {
+  for (const is of sonIsler) if (is.giris && is.platform === platform) await tekrar(is);
+};
+window.geri = () => {   // telefonun geri tuşu; burada kapanacak bir şey yoksa uygulama arkaya gider
+  if ($("#pencere").open) { pencereyiKapat(); return true; }
+  if (!$("#hepsi").hidden) { ekran(false); return true; }
+  return false;
+};
+
+/* ---- süren indirmeler ---- */
+const kapat = id => fetch(`/api/is/${id}`, { method: "DELETE" }).then(yenile, () => {});
+const tekrar = async is => { const b = benim.get(is.id); await kapat(is.id); await baslat(is.link, b?.bicim, b?.kalite); };
+const durumYazisi = (is, motor) => ({
+  araniyor: motor ? "Video bulunuyor" : "Motor hazırlanıyor", iniyor: `%${is.yuzde} indi`, birlesiyor: "Ses ve görüntü birleştiriliyor", ses: "Ses çıkarılıyor",
+  hazir: benim.has(is.id) ? "Kaydediliyor" : "Hazır", hata: is.hata,
+})[is.durum];
+
+function isKarti(is) {
+  const k = h("div", { className: "is" }), bilgi = h("div", { className: "bilgi" },
+    h("p", { className: "baslik" }), h("p", { className: "alt" }), h("div", { className: "iz" }, h("div")), h("div", { className: "islem" }));
+  const x = h("button", { className: "kare", onclick: () => kapat(is.id) }, sim("kapat")); x.setAttribute("aria-label", "İndirmeyi kaldır");
+  k.dataset.id = is.id; k.style.setProperty("--vurgu", tasarim.renkler[is.platform]); k.append(bilgi, x);
+  return k;
+}
+function isiGuncelle(k, is, motor) {
+  const yazi = durumYazisi(is, motor), hata = is.durum === "hata";
+  k.querySelector(".baslik").textContent = is.baslik ?? `${PLATFORMLAR[is.platform].ad} bağlantısı`;
+  const alt = k.querySelector(".alt"); if (alt.textContent !== yazi) alt.textContent = yazi; alt.classList.toggle("hata", hata);
+  k.querySelector(".iz").hidden = hata; k.querySelector(".iz div").style.transform = `scaleX(${is.yuzde / 100})`;
+  const tur = is.durum + is.giris + benim.has(is.id);
+  if (k.dataset.tur === tur) return;
+  k.dataset.tur = tur;
+  k.querySelector(".islem").replaceChildren(...[
+    is.durum === "hazir" && !benim.has(is.id) && h("button", { className: "kucuk", onclick: () => kaydet(is) }, "Kaydet"),
+    is.giris && h("button", { className: "kucuk", onclick: () => uygulama.girisYap(is.platform) }, "Giriş yap"),
+    hata && h("button", { className: "kucuk", onclick: () => tekrar(is) }, "Tekrar dene"),
+  ].filter(Boolean));
+  k.querySelector(".islem").hidden = !k.querySelector(".islem").children.length;
+}
+
+/* ---- geçmiş ---- */
+let gecmis = [], gecmisNo = -1, sonIsler = [], motorBilgi = {};
+const boyutYaz = b => b >= 1e9 ? `${(b / 1e9).toLocaleString("tr-TR", { maximumFractionDigits: 1 })} GB` : `${(b / 1e6).toLocaleString("tr-TR", { maximumFractionDigits: b < 1e8 ? 1 : 0 })} MB`;
+const sureYaz = s => { const d = [Math.floor(s / 3600), Math.floor(s / 60) % 60, s % 60]; return (d[0] ? d : d.slice(1)).map(x => String(x).padStart(2, "0")).join(":"); };
+function gunYaz(z) {
+  const d = new Date(z * 1000), saat = d.toLocaleTimeString("tr-TR", { hour: "2-digit", minute: "2-digit" });
+  const fark = Math.round((new Date().setHours(0, 0, 0, 0) - new Date(d).setHours(0, 0, 0, 0)) / 864e5);
+  return fark === 0 ? `Bugün ${saat}` : fark === 1 ? `Dün ${saat}` : d.toLocaleDateString("tr-TR", { day: "numeric", month: "long", year: "numeric" });
+}
+const kaliteKisa = k => k === "2160p" ? "4K" : k;
+function kapakKutusu(g) {
+  const k = h("span", { className: "kapak" }, sim(g.platform));
+  if (g.kapak) { const i = h("img", { alt: "", loading: "lazy", onerror() { this.remove(); } }); i.src = window.kapakAdresi?.(g) ?? `/api/kapak/${g.id}`; k.append(i); }
+  if (g.sure) k.append(h("time", {}, sureYaz(g.sure)));
+  return k;
+}
+function satir(g) {
+  const ad = PLATFORMLAR[g.platform].ad, parcalar = [kaliteKisa(g.kalite), g.boyut ? boyutYaz(g.boyut) : ""].filter(Boolean);
+  const alt = h("span", { className: "alt" }, sim(g.platform), h("span", { className: "platform-ad" }, ad), g.bicim === "MP4" ? null : g.bicim, ...parcalar.map(x => h("span", {}, x)));
+  const d = h("button", { className: "satir", onclick: () => ayrinti(g) }, kapakKutusu(g), h("span", { className: "bilgi" }, h("span", { className: "baslik" }, g.baslik), alt),
+    g.zaman ? h("span", { className: "gun" }, gunYaz(g.zaman)) : null, Object.assign(sim("daha"), { className: "sim daha" }));
+  d.setAttribute("aria-haspopup", "dialog"); d.setAttribute("aria-label", [g.baslik, ad, g.bicim, ...parcalar].filter(Boolean).join(", "));
+  return h("li", {}, d);
+}
+const duz = m => m.toLocaleLowerCase("tr-TR").replaceAll("ı", "i").normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+function gecmisiCiz() {
+  const doldur = (ul, liste, bos) => ul.replaceChildren(...(liste.length ? liste.map(satir) : [h("li", { className: "bos" }, bos)]));
+  doldur($("#son"), gecmis.slice(0, 4), tasarim.metin.bos);
+  $("#tumu").hidden = !gecmis.length; $("#temizle").disabled = !gecmis.length;
+  if ($("#hepsi").hidden) return;
+  const ara = duz($("#ara").value.trim());
+  doldur($("#liste"), gecmis.filter(g => duz(`${g.baslik} ${PLATFORMLAR[g.platform].ad} ${g.bicim ?? ""}`).includes(ara)), ara ? "Bu aramayla eşleşen dosya yok." : tasarim.metin.bos);
+}
+function ayrinti(g) {
+  const saniye = s => `${s.toLocaleString("tr-TR")} sn`;
+  pencere("Dosya ayrıntıları", h("div", { className: "ayrinti" }, kapakKutusu(g), h("p", { className: "baslik" }, g.baslik),
+    h("p", {}, [PLATFORMLAR[g.platform].ad, g.bicim, kaliteKisa(g.kalite), g.boyut && boyutYaz(g.boyut)].filter(Boolean).join(", ")),
+    g.zaman ? h("p", {}, gunYaz(g.zaman)) : null, g.indirme ? h("p", {}, `Video ${saniye(g.bulma)} içinde bulundu, ${saniye(g.indirme)} içinde indi.`) : null),
+    h("button", { className: "genis", onclick: () => { pencereyiKapat(); gecmistenSil(g.id, "Geçmişten kaldırıldı."); } }, "Geçmişten kaldır"));
+}
+async function gecmistenSil(id, mesaj) {
+  await fetch("/api/gecmis" + (id ? `/${id}` : ""), { method: "DELETE" }); yenile();
+  bildir(mesaj, "Geri al", async () => { await fetch("/api/gecmis/geri", { method: "POST", headers: { "Content-Type": "application/json" }, body: "{}" }); yenile(); });
+}
+$("#temizle").onclick = () => pencere("Geçmiş temizlensin mi?", h("p", { style: "color:var(--soluk)" }, "Listedeki kayıtlar silinir. İndirdiğin dosyalar yerinde kalır."),
+  h("button", { className: "genis", onclick: () => { pencereyiKapat(); gecmistenSil(null, "Geçmiş temizlendi."); } }, "Tümünü temizle"));
+function ekran(hepsi) {
+  $("#hepsi").hidden = !hepsi; $("#ana").hidden = $("#indirme").hidden = hepsi;
+  $("#ara").value = ""; gecmisiCiz(); scrollTo(0, 0);
+}
+$("#tumu").onclick = () => { ekran(true); $("#hepsi-bas").focus({ preventScroll: true }); };
+$("#don").onclick = () => ekran(false);
+$("#ara").oninput = gecmisiCiz;
+
+/* ---- pencere, bildirim, ayarlar ---- */
+function pencere(baslik, ...icerik) { $("#pencere-bas").textContent = baslik; $("#pencere-ic").replaceChildren(...icerik); if (!$("#pencere").open) $("#pencere").showModal(); }
+function pencereyiKapat() { $("#pencere").close(); }
+$("#pencere-kapat").onclick = pencereyiKapat;
+$("#pencere").onclick = e => { if (e.target === e.currentTarget) pencereyiKapat(); };
+let bildirimSayaci;
+function bildir(metin, dugme, tik) {
+  const [yazi, d] = $("#bildirim").children; clearTimeout(bildirimSayaci);
+  yazi.textContent = metin; d.hidden = !dugme; d.textContent = dugme ?? ""; d.onclick = () => { $("#bildirim").hidden = true; tik(); };
+  $("#bildirim").hidden = false; bildirimSayaci = setTimeout(() => $("#bildirim").hidden = true, dugme ? 6500 : 3500);
+}
+$("#ayarlar").onclick = () => {
+  const yazi = h("select", { onchange: () => { sakla("yazi", yazi.value); document.documentElement.dataset.yazi = yazi.value; } },
+    ...[["roboto", "Roboto"], ["open", "Open Sans"], ["sistem", "Sistem"]].map(([value, a]) => h("option", { value }, a)));
+  yazi.value = document.documentElement.dataset.yazi;
+  const az = h("input", { type: "checkbox", checked: hareketAz.matches || document.body.classList.contains("duragan"), disabled: hareketAz.matches,
+    onchange: () => { document.body.classList.toggle("duragan", az.checked); sakla("duragan", az.checked); } });
+  az.setAttribute("role", "switch");
+  pencere("Ayarlar", h("label", { className: "ayar" }, "Yazı tipi", yazi), h("label", { className: "ayar" }, "Hareketi azalt", az),
+    motorBilgi.motor_yeni && uygulama ? h("div", { className: "ayar" }, "Yeni indirme motoru hazır", h("button", { className: "kucuk", onclick: () => uygulama.yenidenBaslat() }, "Şimdi geç"))
+      : h("div", { className: "ayar" }, "İndirme motoru", h("small", {}, motorBilgi.motor ?? "Hazırlanıyor")));
+};
+
+/* ---- açılış ---- */
+/* Android'de logo, motor hazırlanırken yerli ekranda zaten görünür; sayfa çizilince uygulama acilisiBitir() çağırır. */
+const yerliAcilis = uygulama && !uygulama.onizleme, basladi = performance.now();
+$("#acilis").classList.toggle("belir", !yerliAcilis);
+function acilisiBitir() {
+  const perde = $("#acilis");
+  if (!perde || perde.dataset.bitti) return;
+  perde.dataset.bitti = 1;
+  document.body.classList.remove("aciliyor");
+  if (hareketAz.matches || document.body.classList.contains("duragan")) return perde.remove();
+  const resim = perde.firstElementChild, a = resim.getBoundingClientRect(), b = $("#ad").getBoundingClientRect();
+  $("#ad").style.visibility = "hidden";
+  perde.animate({ backgroundColor: [tasarim.renkler.ust, "transparent"] }, { duration: 550, easing: "ease-out", fill: "forwards" });
+  resim.animate({ transform: ["none", `translate(${b.left - a.left}px, ${b.top - a.top}px) scale(${b.width / a.width})`] }, { duration: 750, easing: "cubic-bezier(.45, 0, .15, 1)", fill: "forwards" })
+    .onfinish = () => { $("#ad").style.visibility = ""; perde.remove(); };
+}
+setTimeout(acilisiBitir, 5000);   // bir şey ters giderse perde ekranda kalmasın
+
+/* ---- sunucuyla eşitle ---- */
+async function yenile() {
+  clearTimeout(sayac);
+  let veri;
+  try {
+    veri = await (await fetch("/api/durum")).json();
+    if (veri.gecmis_no !== gecmisNo) { gecmis = await (await fetch("/api/gecmis")).json(); gecmisNo = veri.gecmis_no; gecmisiCiz(); }
+  } catch { sayac = setTimeout(yenile, 3000); return; }
+  sonIsler = veri.isler; motorBilgi = veri;
+  if (veri.logolar.join() !== logolar.join()) { logolar = veri.logolar; sekmeleriKur(); gecmisiCiz(); }
+  const eski = new Map([...$("#isler").children].map(k => [k.dataset.id, k]));
+  const kartlar = veri.isler.map(is => { const k = eski.get(is.id) ?? isKarti(is); isiGuncelle(k, is, veri.motor); return k; });
+  if (kartlar.length !== eski.size || kartlar.some((k, n) => $("#isler").children[n] !== k)) $("#isler").replaceChildren(...kartlar);
+  for (const is of veri.isler) if (is.durum === "hazir" && benim.has(is.id)) kaydet(is);
+  const suruyor = veri.isler.some(is => !["hazir", "hata"].includes(is.durum));
+  uygulama?.mesgul(suruyor);
+  if (suruyor) sayac = setTimeout(yenile, 400);
+}
+document.addEventListener("visibilitychange", () => { if (!document.hidden) yenile(); });
+
+tasarimUygula(window.TASARIM);
+secimiGoster();
+yenile().finally(() => { if (!yerliAcilis) setTimeout(acilisiBitir, Math.max(0, 1100 - (performance.now() - basladi))); });
+</script>
+</body>
+</html>

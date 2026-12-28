@@ -1,0 +1,9 @@
+{
+  "name": "Save It!",
+  "short_name": "Save It!",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#111113",
+  "theme_color": "#111113",
+  "icons": [{ "src": "/arayuz/ikon.png", "sizes": "512x512", "type": "image/png" }]
+}

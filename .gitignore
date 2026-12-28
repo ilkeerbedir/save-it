@@ -1,0 +1,25 @@
+# İmza anahtarı ve şifreler: bu depoya hiç girmez
+*.p12
+*.jks
+*.keystore
+sifre*.txt
+save-it-imza/
+.env
+
+# Kişisel veriler (program bunları artık proje dışında tutuyor, yine de önlem)
+gecmis.json
+anahtar.txt
+cerezler.json
+cookies*.txt
+kapaklar/
+
+# Derleme çıktıları ve geçici dosyalar
+*.apk
+*.idsig
+android/res/values/renkler.xml
+android/res/drawable-nodpi/logo.png
+.ortam/
+__pycache__/
+*.pyc
+.DS_Store
+Thumbs.db
