@@ -7,6 +7,10 @@ YouTube, Instagram, X ve TikTok linkinden video indiren kişisel uygulama. Rekla
 - **Android:** Her şey telefonun içinde çalışan bir APK (Android 10 ve üstü, 64 bit ARM).
 - **Bilgisayar:** Program bilgisayarda çalışır, arayüzü bilgisayarın ya da aynı Wi-Fi'daki telefonun tarayıcısında açılır.
 
+Android'de en kısa yol Paylaş menüsü: beğendiğin videoda Paylaş'a bas, Save It!'i seç. Uygulama açılmadan arkada iner. Biçimi ve kalitesi Ayarlar'daki Paylaşım sekmesinde.
+
+Son sürüm **2.7**. Nelerin değiştiği [SURUMLER.md](SURUMLER.md) dosyasında, APK [Releases](https://github.com/ilkeerbedir/save-it/releases) sayfasında.
+
 ## Bilgisayarda çalıştırma
 
 Windows'ta `video-indirici/baslat.bat` dosyasına çift tıkla. Gerekenleri kendi kurar, sadece Python 3.10 ya da üstünü ister. Elle kurmak için:
@@ -26,7 +30,7 @@ python video-indirici/video_indirici.py --ag     # aynı Wi-Fi'daki telefon da
 | `video-indirici/video_indirici.py` | Linki tanıyan, videoyu indiren ve geçmişi tutan Python programı |
 | `video-indirici/arayuz/` | Ekran (HTML, CSS, JavaScript), yazı tipleri, logo |
 | `video-indirici/arayuz/tasarim.js` | Renkler, sekmeler, metinler, sekme logoları |
-| `android/java/` | Android ekranı, motoru başlatan kod, indirme bildirimi |
+| `android/java/` | Android ekranı, Paylaş menüsü, arka planda indiren ve kaydeden kod, indirme bildirimi |
 | `android/python/` | Telefondaki motor, yt-dlp güncelleyicisi, tarayıcı gibi bağlanan katman |
 | `android/derle.sh` | APK'yı derleyen betik (Linux) |
 

@@ -4,22 +4,17 @@ import android.Manifest;
 import android.app.Activity;
 import android.content.ClipData;
 import android.content.ClipboardManager;
-import android.content.ContentResolver;
-import android.content.ContentValues;
 import android.content.Context;
 import android.content.Intent;
 import android.content.pm.PackageManager;
-import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
 import android.os.SystemClock;
-import android.provider.MediaStore;
 import android.view.Gravity;
 import android.view.View;
 import android.view.ViewGroup;
 import android.webkit.CookieManager;
 import android.webkit.JavascriptInterface;
-import android.webkit.MimeTypeMap;
 import android.webkit.ValueCallback;
 import android.webkit.WebResourceRequest;
 import android.webkit.WebSettings;
@@ -33,32 +28,62 @@ import android.widget.ScrollView;
 import android.widget.TextView;
 import android.widget.Toast;
 
+import org.json.JSONException;
 import org.json.JSONObject;
 
 import java.io.IOException;
-import java.io.InputStream;
 import java.io.OutputStream;
 import java.net.HttpURLConnection;
-import java.net.URL;
 
 public final class AnaEkran extends Activity implements Motor.Dinleyici {
 
     private static final int LOGO_EN = 180;          // index.html içindeki #acilis img ile aynı
     private static final int EN_AZ_ACILIS = 1000;    // logo belirmeden ekran değişmesin (ms)
 
+    private static final String SOR = "sor";         // link gelince indirme, biçimi kullanıcı seçsin
+    private static int acikEkran;                    // kapanan ekran, yeni açılanın motorunu durdurmasın
+    private static AnaEkran son;                     // sayfası yenilenecek ekran
+    private static boolean onde;
+
     private FrameLayout kok;
     private WebView web;
     private View girisEkrani;
     private WebView girisWeb;
     private String bekleyenPaylasim;
+    private boolean paylasimiSor;
     private boolean sayfaHazir;
     private View acilis;
     private int zemin;
     private long sonBaslama;
 
+    /** Uygulamayı bu linkle açan istek. */
+    static Intent linkle(Context c, String metin, boolean sor) {
+        return new Intent(c, AnaEkran.class).setAction(Intent.ACTION_SEND)
+                .putExtra(Intent.EXTRA_TEXT, metin).putExtra(SOR, sor);
+    }
+
+    static boolean acikMi() {
+        return acikEkran > 0;
+    }
+
+    /** Kullanıcı şu an uygulamaya mı bakıyor? */
+    static boolean ondeMi() {
+        return onde;
+    }
+
+    /** Arka planda bir iş bitti; sayfa açıksa kartlar ve geçmiş hemen güncellensin. */
+    static void sayfayiYenile() {
+        AnaEkran e = son;
+        if (e != null) {
+            e.js("window.yenile && yenile()");
+        }
+    }
+
     @Override
     protected void onCreate(Bundle kayit) {
         super.onCreate(kayit);
+        acikEkran++;
+        son = this;
         zemin = getColor(R.color.ust);
         kok = new FrameLayout(this);
         kok.setBackgroundColor(zemin);
@@ -67,6 +92,20 @@ public final class AnaEkran extends Activity implements Motor.Dinleyici {
             paylasimiAl(getIntent());
         }
         basla();
+        ArkaIndirici.kalanlariSurdur(this);
+    }
+
+    @Override
+    protected void onResume() {
+        super.onResume();
+        onde = true;
+        sayfayiYenile();
+    }
+
+    @Override
+    protected void onPause() {
+        onde = false;
+        super.onPause();
     }
 
     @Override
@@ -101,9 +140,15 @@ public final class AnaEkran extends Activity implements Motor.Dinleyici {
 
     @Override
     protected void onDestroy() {
-        if (isFinishing()) {
-            IndirmeServisi.ayarla(this, false);
-            Motor.TEK.durdur();
+        acikEkran--;
+        if (son == this) {
+            son = null;
+        }
+        Motor.TEK.birak(this);
+        if (isFinishing() && !acikMi()) {
+            if (!ArkaIndirici.suruyorMu()) {
+                Motor.TEK.durdur();
+            }
         }
         girisiKapat();
         if (web != null) {
@@ -237,6 +282,7 @@ public final class AnaEkran extends Activity implements Motor.Dinleyici {
     }
 
     private void sayfayiAc(final String adres) {
+        sayfaHazir = false;
         if (acilis == null) {
             acilisiGoster();
         }
@@ -285,13 +331,15 @@ public final class AnaEkran extends Activity implements Motor.Dinleyici {
 
     private void paylasimiAl(Intent niyet) {
         if (niyet != null && Intent.ACTION_SEND.equals(niyet.getAction())) {
-            bekleyenPaylasim = niyet.getStringExtra(Intent.EXTRA_TEXT);
+            CharSequence metin = niyet.getCharSequenceExtra(Intent.EXTRA_TEXT);
+            bekleyenPaylasim = metin == null ? null : metin.toString();
+            paylasimiSor = niyet.getBooleanExtra(SOR, false);
         }
     }
 
     private void paylasimiIlet() {
         if (sayfaHazir && acilis == null && web != null && bekleyenPaylasim != null) {
-            js("paylasilan(" + JSONObject.quote(bekleyenPaylasim) + ")");
+            js("paylasilan(" + JSONObject.quote(bekleyenPaylasim) + ", " + !paylasimiSor + ")");
             bekleyenPaylasim = null;
         }
     }
@@ -321,32 +369,38 @@ public final class AnaEkran extends Activity implements Motor.Dinleyici {
             return String.valueOf(veri.getItemAt(0).coerceToText(AnaEkran.this));
         }
 
+        /** Ekranda başlatılan indirmeyi arka plana verir; sayfa uyusa da kapansa da iner ve kaydedilir. */
         @JavascriptInterface
-        public void kaydet(final String id, final int no, final String ad) {
-            new Thread("kaydet") {
-                @Override
-                public void run() {
-                    boolean oldu = false;
-                    try {
-                        telefonaKaydet("/api/dosya/" + Uri.encode(id) + "/" + no, ad);
-                        oldu = true;
-                    } catch (Exception e) {
-                        android.util.Log.e("Indirici", "kaydedilemedi", e);
-                    }
-                    if (oldu) {
-                        mesaj("Downloads klasörüne kaydedildi");
-                    }
-                    js("kaydedildi(" + oldu + ")");
-                }
-            }.start();
+        public void izle(String id, String link, String bicim, int kalite) {
+            ArkaIndirici.izle(AnaEkran.this, id, link, bicim, kalite);
+            bildirimIzni();
+        }
+
+        /** Paylaş menüsünün ayarları: {hemen, bicim, video, ses} */
+        @JavascriptInterface
+        public String paylasimAyari() {
+            try {
+                return ArkaIndirici.ayarlar(AnaEkran.this).toString();
+            } catch (JSONException e) {
+                return "{}";
+            }
         }
 
         @JavascriptInterface
-        public void mesgul(final boolean suruyor) {
+        public void paylasimAyariYaz(String ayar) {
+            try {
+                ArkaIndirici.ayarla(AnaEkran.this, new JSONObject(ayar));
+            } catch (JSONException e) {
+                android.util.Log.w("Indirici", "ayar yazılmadı", e);
+            }
+        }
+
+        @JavascriptInterface
+        public void bildirimIzni() {
             runOnUiThread(new Runnable() {
                 @Override
                 public void run() {
-                    mesgulAyarla(suruyor);
+                    bildirimIzniIste();
                 }
             });
         }
@@ -373,69 +427,11 @@ public final class AnaEkran extends Activity implements Motor.Dinleyici {
         }
     }
 
-    private void mesgulAyarla(boolean suruyor) {
-        if (isDestroyed() || !IndirmeServisi.ayarla(this, suruyor) || !suruyor) {
-            return;
-        }
+    private void bildirimIzniIste() {
         if (Build.VERSION.SDK_INT >= 33
                 && checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) {
             requestPermissions(new String[]{Manifest.permission.POST_NOTIFICATIONS}, 1);
         }
-    }
-
-    private void telefonaKaydet(String yol, String ad) throws IOException {
-        int nokta = ad.lastIndexOf('.');
-        String uzanti = nokta < 0 ? "" : ad.substring(nokta + 1).toLowerCase(java.util.Locale.ROOT);
-        String tur = MimeTypeMap.getSingleton().getMimeTypeFromExtension(uzanti);
-
-        ContentResolver cozucu = getContentResolver();
-        ContentValues bilgi = new ContentValues();
-        bilgi.put(MediaStore.MediaColumns.DISPLAY_NAME, ad);
-        bilgi.put(MediaStore.MediaColumns.MIME_TYPE, tur == null ? "video/mp4" : tur);
-        bilgi.put(MediaStore.MediaColumns.RELATIVE_PATH, "Download/");
-        bilgi.put(MediaStore.MediaColumns.IS_PENDING, 1);
-        Uri hedef = cozucu.insert(MediaStore.Downloads.EXTERNAL_CONTENT_URI, bilgi);
-        if (hedef == null) {
-            throw new IOException("Downloads klasörüne yazılamıyor");
-        }
-        boolean oldu = false;
-        try {
-            HttpURLConnection b = baglan(yol);
-            InputStream girdi = b.getInputStream();
-            OutputStream cikti = cozucu.openOutputStream(hedef);
-            try {
-                byte[] tampon = new byte[1 << 16];
-                long toplam = 0;
-                int n;
-                while ((n = girdi.read(tampon)) > 0) {
-                    cikti.write(tampon, 0, n);
-                    toplam += n;
-                }
-                long beklenen = b.getContentLengthLong();
-                if (beklenen >= 0 && toplam != beklenen) {
-                    throw new IOException("dosya yarım kaldı");
-                }
-            } finally {
-                cikti.close();
-                girdi.close();
-                b.disconnect();
-            }
-            bilgi.clear();
-            bilgi.put(MediaStore.MediaColumns.IS_PENDING, 0);
-            cozucu.update(hedef, bilgi, null, null);
-            oldu = true;
-        } finally {
-            if (!oldu) {
-                cozucu.delete(hedef, null, null);
-            }
-        }
-    }
-
-    private static HttpURLConnection baglan(String yol) throws IOException {
-        HttpURLConnection b = (HttpURLConnection) new URL(Motor.TEK.kok() + yol).openConnection();
-        b.setRequestProperty("Cookie", "anahtar=" + Motor.TEK.anahtar());
-        b.setConnectTimeout(10000);
-        return b;
     }
 
     // ------------------------------------------------------------ giriş
@@ -526,7 +522,7 @@ public final class AnaEkran extends Activity implements Motor.Dinleyici {
                     JSONObject veri = new JSONObject();
                     veri.put("platform", platform);
                     veri.put("cerez", cerez);
-                    HttpURLConnection b = baglan("/api/giris");
+                    HttpURLConnection b = Kaydedici.baglan("/api/giris");
                     b.setRequestMethod("POST");
                     b.setDoOutput(true);
                     b.setRequestProperty("Content-Type", "application/json");
