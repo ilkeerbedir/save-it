@@ -2,7 +2,7 @@
 
 [English](./README.md) · **Türkçe** · [Deutsch](./README.de.md)
 
-YouTube, Instagram, X ve TikTok'tan video indirmek için kendime yaptığım uygulama.
+Save It!'i YouTube, Instagram, X ve TikTok'tan reklam izlemeden, istediğim kalitede video indirmek için geliştirdim.
 
 Instagram'dan direkt indirince filigran koyuyor, sitelerden indirince de milyon tane reklam izliyordum. En sonunda kendi uygulamamı geliştirmeye karar verdim. Reklam yok, kaliteyi kendim seçiyorum.
 

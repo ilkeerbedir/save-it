@@ -2,7 +2,7 @@
 
 [English](./README.md) · [Türkçe](./README.tr.md) · **Deutsch**
 
-Eine App, die ich für mich selbst gemacht habe, um Videos von YouTube, Instagram, X und TikTok herunterzuladen.
+Ich habe Save It! entwickelt, um Videos von YouTube, Instagram, X und TikTok ohne Werbung und in der gewünschten Qualität herunterzuladen.
 
 Wenn ich direkt in Instagram herunterlade, ist ein Wasserzeichen im Video, und auf Downloadseiten musste ich eine Million Werbevideos ansehen. Am Ende habe ich beschlossen, selbst eine App zu entwickeln. Sie hat keine Werbung und ich wähle die Qualität selbst.
 

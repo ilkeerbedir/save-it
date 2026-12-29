@@ -2,7 +2,7 @@
 
 **English** · [Türkçe](./README.tr.md) · [Deutsch](./README.de.md)
 
-An app I made for myself to download videos from YouTube, Instagram, X and TikTok.
+I built Save It! to download videos from YouTube, Instagram, X and TikTok in the quality I want, without watching ads.
 
 Downloading straight from Instagram leaves a watermark, and on download sites I had to watch a million ads. In the end I decided to build my own app. It has no ads and I pick the quality myself.
 
