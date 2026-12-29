@@ -8,30 +8,38 @@ import android.app.Service;
 import android.content.Context;
 import android.content.Intent;
 import android.content.pm.ServiceInfo;
+import android.net.Uri;
+import android.os.Build;
+import android.os.Handler;
 import android.os.IBinder;
+import android.os.Looper;
+import android.widget.Toast;
 
-/** Video inerken başka uygulamaya geçilse de indirme sürsün diye bildirimle ayakta kalır. */
+/** Video inerken başka uygulamaya geçilse de indirme sürsün diye bildirimle ayakta kalır. Biten indirmeleri de haber verir. */
 public final class IndirmeServisi extends Service {
 
     private static final String KANAL = "indirme";
+    private static final String KANAL_BITEN = "biten";
+    private static final int SUREN = 1;
 
-    // İkisine de sadece ana iş parçacığından dokunulur.
+    // Bunlara sadece ana iş parçacığından dokunulur.
     private static boolean istenen;
     private static boolean ayakta;
+    private static int sonrakiNo = SUREN + 1;
 
-    /** Değişiklik olduysa true döndürür. */
-    static boolean ayarla(Context c, boolean calissin) {
-        if (istenen == calissin) {
-            return false;
-        }
+    static void calis(Context c, boolean calissin) {
         istenen = calissin;
         Intent servis = new Intent(c, IndirmeServisi.class);
         if (!calissin) {
             // Henüz açılmadıysa onStartCommand kendisi kapatır; erken durdurmak uygulamayı çökertir.
             if (ayakta) {
+                ayakta = false;   // hemen ardından gelen iş, kapanmakta olan servise güvenmesin
                 c.stopService(servis);
             }
-            return true;
+            return;
+        }
+        if (ayakta) {
+            return;
         }
         try {
             c.startForegroundService(servis);
@@ -39,25 +47,94 @@ public final class IndirmeServisi extends Service {
             // Uygulama arkadayken Android izin vermeyebilir; indirme yine de sürer.
             android.util.Log.w("Indirici", "servis başlamadı", e);
         }
-        return true;
     }
+
+    // ------------------------------------------------------------ bildirimler
+
+    private static NotificationManager yonetici(Context c) {
+        NotificationManager nm = (NotificationManager) c.getSystemService(NOTIFICATION_SERVICE);
+        nm.createNotificationChannel(
+                new NotificationChannel(KANAL, "Süren indirmeler", NotificationManager.IMPORTANCE_LOW));
+        nm.createNotificationChannel(
+                new NotificationChannel(KANAL_BITEN, "Biten indirmeler", NotificationManager.IMPORTANCE_LOW));
+        return nm;
+    }
+
+    private static Notification surenBildirim(Context c, String baslik, String yazi, int yuzde) {
+        Notification.Builder b = new Notification.Builder(c, KANAL)
+                .setSmallIcon(R.drawable.bildirim)
+                .setContentTitle(baslik)
+                .setContentText(yazi)
+                .setContentIntent(PendingIntent.getActivity(
+                        c, 0, new Intent(c, AnaEkran.class), PendingIntent.FLAG_IMMUTABLE))
+                .setOnlyAlertOnce(true)
+                .setOngoing(true);
+        if (yuzde >= 0) {
+            b.setProgress(100, yuzde, yuzde == 0);
+        }
+        if (Build.VERSION.SDK_INT >= 31) {
+            b.setForegroundServiceBehavior(Notification.FOREGROUND_SERVICE_IMMEDIATE);
+        }
+        return b.build();
+    }
+
+    static void ilerleme(Context c, String baslik, String yazi, int yuzde) {
+        if (ayakta) {
+            yonetici(c).notify(SUREN, surenBildirim(c, baslik, yazi, yuzde));
+        }
+    }
+
+    /** Video kaydedildi: dokununca açılır. */
+    static void bitti(Context c, String baslik, String yazi, Uri dosya, String tur) {
+        Intent ac = new Intent(Intent.ACTION_VIEW).setDataAndType(dosya, tur)
+                .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION | Intent.FLAG_ACTIVITY_NEW_TASK);
+        haberVer(c, baslik, yazi, ac, "Downloads klasörüne kaydedildi", true);
+    }
+
+    /**
+     * İnmedi: dokununca link uygulamada yeniden denenir, gerekirse orada giriş yapılır.
+     * İş ekrandan başlatıldıysa orada "Tekrar dene" kartı durur, o zaman sadece uygulama açılır.
+     */
+    static void olmadi(Context c, String neden, String metin, boolean kartVar) {
+        haberVer(c, "Video inmedi", neden, kartVar ? new Intent(c, AnaEkran.class) : AnaEkran.linkle(c, metin, false), neden, !kartVar);
+    }
+
+    private static void haberVer(final Context c, final String baslik, final String yazi, final Intent ac, final String kisa,
+                                 final boolean ekrandaDaSoyle) {
+        new Handler(Looper.getMainLooper()).post(new Runnable() {
+            @Override
+            public void run() {
+                // Uygulama zaten ekrandaysa bildirim kalabalık eder, kısa yazı yeter.
+                if (ekrandaDaSoyle || !AnaEkran.ondeMi()) {
+                    Toast.makeText(c, kisa, Toast.LENGTH_LONG).show();
+                }
+                if (AnaEkran.ondeMi()) {
+                    return;
+                }
+                int no = sonrakiNo++;
+                yonetici(c).notify(no, new Notification.Builder(c, KANAL_BITEN)
+                        .setSmallIcon(R.drawable.bildirim)
+                        .setContentTitle(baslik)
+                        .setContentText(yazi)
+                        .setStyle(new Notification.BigTextStyle().bigText(yazi))
+                        .setContentIntent(PendingIntent.getActivity(
+                                c, no, ac, PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT))
+                        .setAutoCancel(true)
+                        .build());
+            }
+        });
+    }
+
+    // ------------------------------------------------------------ servis
 
     @Override
     public int onStartCommand(Intent niyet, int bayrak, int no) {
-        NotificationManager nm = (NotificationManager) getSystemService(NOTIFICATION_SERVICE);
-        nm.createNotificationChannel(
-                new NotificationChannel(KANAL, "İndirmeler", NotificationManager.IMPORTANCE_LOW));
-        PendingIntent ac = PendingIntent.getActivity(
-                this, 0, new Intent(this, AnaEkran.class), PendingIntent.FLAG_IMMUTABLE);
-        Notification bildirim = new Notification.Builder(this, KANAL)
-                .setSmallIcon(R.drawable.bildirim)
-                .setContentTitle("Save It! indiriyor")
-                .setContentIntent(ac)
-                .setOngoing(true)
-                .build();
-        startForeground(1, bildirim, ServiceInfo.FOREGROUND_SERVICE_TYPE_DATA_SYNC);
+        yonetici(this);
+        startForeground(SUREN, surenBildirim(this, "Save It! indiriyor", "Hazırlanıyor", -1),
+                ServiceInfo.FOREGROUND_SERVICE_TYPE_DATA_SYNC);
         ayakta = true;
         if (!istenen) {
+            ayakta = false;
             stopSelf();
         }
         return START_NOT_STICKY;
