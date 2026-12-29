@@ -1,60 +1,93 @@
 # Save It!
 
-YouTube, Instagram, X ve TikTok linkinden video indiren kişisel uygulama. Reklam yok, video doğrudan telefonun Downloads klasörüne iner.
+**English** · [Türkçe](./README.tr.md) · [Deutsch](./README.de.md)
 
-İki şekilde çalışır:
+An app I made for myself to download videos from YouTube, Instagram, X and TikTok.
 
-- **Android:** Her şey telefonun içinde çalışan bir APK (Android 10 ve üstü, 64 bit ARM).
-- **Bilgisayar:** Program bilgisayarda çalışır, arayüzü bilgisayarın ya da aynı Wi-Fi'daki telefonun tarayıcısında açılır.
+Downloading straight from Instagram leaves a watermark, and on download sites I had to watch a million ads. In the end I decided to build my own app. It has no ads and I pick the quality myself.
 
-Android'de en kısa yol Paylaş menüsü: beğendiğin videoda Paylaş'a bas, Save It!'i seç. Uygulama açılmadan arkada iner. Biçimi ve kalitesi Ayarlar'daki Paylaşım sekmesinde.
+Copy the link, close Instagram, go to the download app. Honestly, who's going to bother? It's rather at odds with today's doomscrolling culture, and I wasn't going to be the one to do it. So I don't leave Instagram at all: I tap Share, choose Save It!, and it downloads in the background.
 
-Son sürüm **2.7**. Nelerin değiştiği [SURUMLER.md](SURUMLER.md) dosyasında, APK [Releases](https://github.com/ilkeerbedir/save-it/releases) sayfasında.
+## Features
 
-## Bilgisayarda çalıştırma
+- Saves MP4 up to 4K, WebM, or only the sound as MP3. If a video has no WebM version, it saves MP4.
+- Downloads from the Share menu without opening the app. The format and quality for this are in the settings, under "Paylaşım" (Sharing).
+- Keeps downloading when the screen is off or another app is open. If Android closes the app, the download starts again the next time you open it or share a video.
+- Shows the downloads of each platform in its own tab. A dot on a tab means that a video is downloading there or has just arrived.
+- Saves the files to the normal Downloads folder. The app itself only keeps a list of them.
 
-Windows'ta `video-indirici/baslat.bat` dosyasına çift tıkla. Gerekenleri kendi kurar, sadece Python 3.10 ya da üstünü ister. Elle kurmak için:
+The interface is only in Turkish. What changed in each version is in [SURUMLER.md](./SURUMLER.md), also in Turkish.
 
-```
+## Installation on Android
+
+You need Android 10 or newer and a 64-bit ARM phone.
+
+1. Download the APK from the [latest release](https://github.com/ilkeerbedir/save-it/releases/latest).
+2. Open the file. Android asks for permission to install apps from this source, because the app isn't in the Play Store.
+3. Install newer versions over the old one. The list of downloads stays.
+
+There is no iPhone app.
+
+## Running it on a computer
+
+The program runs on the computer and you use it in the browser. You need Python 3.10 or newer.
+
+On Windows, double-click `video-indirici/baslat.bat`. It installs the packages, updates them on every start and also lets phones on the same Wi-Fi connect.
+
+To install it by hand:
+
+```bash
 pip install -U flask "yt-dlp[default,curl-cffi,deno]" imageio-ffmpeg
-python video-indirici/video_indirici.py          # sadece bu bilgisayar
-python video-indirici/video_indirici.py --ag     # aynı Wi-Fi'daki telefon da
+python video-indirici/video_indirici.py
 ```
 
-`--ag` ile açınca ekranda `?k=` ile biten bir adres yazar. O adresi bilen herkes programı kullanabilir, kimseye verme. Bağlantı ev ağının içinde şifresizdir, ortak Wi-Fi'da kullanma.
+Then open `http://localhost:8080`.
 
-## Klasörler
-
-| Klasör | İçinde ne var |
+| Option | What it does |
 | --- | --- |
-| `video-indirici/video_indirici.py` | Linki tanıyan, videoyu indiren ve geçmişi tutan Python programı |
-| `video-indirici/arayuz/` | Ekran (HTML, CSS, JavaScript), yazı tipleri, logo |
-| `video-indirici/arayuz/tasarim.js` | Renkler, sekmeler, metinler, sekme logoları |
-| `android/java/` | Android ekranı, Paylaş menüsü, arka planda indiren ve kaydeden kod, indirme bildirimi |
-| `android/python/` | Telefondaki motor, yt-dlp güncelleyicisi, tarayıcı gibi bağlanan katman |
-| `android/derle.sh` | APK'yı derleyen betik (Linux) |
+| `--ag` | Phones on the same Wi-Fi can use it too |
+| `--tarayici firefox` | Uses your login from Firefox for videos that need an account |
+| `--port 9000` | Uses another port, the default is 8080 |
 
-## APK derleme
+With `--ag`, the program prints an address that ends with `?k=` and a key. Anyone who has this address can use the program, so don't share it. The connection isn't encrypted. Don't use it on public Wi-Fi.
 
-`android/derle.sh`, parçaların `/tmp/apk` altında hazır olmasını bekler. Bu parçalar büyük olduğu için depoda yok:
+## Known limits
 
-- [youtubedl-android](https://github.com/yausername/youtubedl-android) içindeki arm64 Python 3.12, ffmpeg ve QuickJS dosyaları
-- [Sable/android-platforms](https://github.com/Sable/android-platforms) içindeki `android-34/android.jar`
-- `curl_cffi` 0.17.1 Android paketindeki kitaplık (Python sürümünden bağımsız yüklensin diye bağımlılık adı `libpython3.so` yapıldı)
-- `/tmp/apk/site`: `pip install --target` ile kurulan `yt-dlp[default]`, `flask` ve `certifi`
+- Some videos are only visible with an account. On Android, a "Giriş yap" (Log in) button appears for Instagram, X and TikTok. On the computer you need `--tarayici`.
+- When one of the sites changes something, downloads from it can fail until yt-dlp is updated. The Android app looks for a new version by itself.
 
-Araçlar: JDK, `aapt2`, `dalvik-exchange`, `zipalign`, `apksigner`, Python 3.12, `pyelftools`.
+## Folders
 
-İmza anahtarı bu depoda **yoktur**. Betik onu `~/save-it-imza` klasöründe arar (`imza.p12` ve `sifre.txt`), başka bir yer için `IMZA_KLASORU` değişkenini ayarla. Başka anahtarla imzalanan APK, telefondaki uygulamanın üstüne kurulmaz.
+| Path | Contents |
+| --- | --- |
+| `video-indirici/video_indirici.py` | The Python program that reads the link, downloads the video and keeps the list |
+| `video-indirici/arayuz/` | The interface (HTML, CSS, JavaScript), fonts and logo |
+| `video-indirici/arayuz/tasarim.js` | Colors, tabs, texts and tab icons |
+| `android/java/` | The Android screen, the Share menu, background downloads and notifications |
+| `android/python/` | The part that runs on the phone, the yt-dlp updater and the browser-like connection |
+| `android/derle.sh` | The script that builds the APK (Linux) |
 
-## Güvenlik
+## Building the APK
 
-- Geçmiş, giriş anahtarı ve oturum çerezleri proje klasöründe durmaz. Bilgisayarda `%LOCALAPPDATA%\Save It` (Linux'ta `~/.local/share/save-it`), telefonda uygulamanın kendi alanındadır.
-- Program sadece dört sitenin linkini kabul eder.
-- yt-dlp'nin yeni sürümleri resmî kaynağı PyPI'dan iner.
+`android/derle.sh` expects these parts under `/tmp/apk`. They are too big for the repository:
 
-## Lisans
+- Python 3.12, ffmpeg and QuickJS for arm64 from [youtubedl-android](https://github.com/yausername/youtubedl-android)
+- `android-34/android.jar` from [Sable/android-platforms](https://github.com/Sable/android-platforms)
+- the library from the Android package of `curl_cffi` 0.17.1, with its dependency renamed to `libpython3.so` so that it loads with any Python version
+- `yt-dlp[default]`, `flask` and `certifi` in `/tmp/apk/site`, installed with `pip install --target`
 
-Kod [GPLv3](LICENSE) ile lisanslı. APK'nın içindeki youtubedl-android ve ffmpeg de bu lisansı gerektirir. yt-dlp Unlicense, Flask BSD-3-Clause, curl_cffi MIT lisanslıdır. Roboto ve Open Sans'ın lisansları `video-indirici/arayuz/yazi/` içindedir. Platform logoları sahiplerine aittir ve GPLv3 kapsamında değildir.
+Tools: JDK, `aapt2`, `dalvik-exchange`, `zipalign`, `apksigner`, Python 3.12 and `pyelftools`.
 
-Sadece indirme hakkın olan videoları indir.
+The signing key is not in this repository. The script looks for `imza.p12` and `sifre.txt` in `~/save-it-imza`, or in the folder set in `IMZA_KLASORU`. An APK signed with a different key can't be installed over the released app.
+
+## Data and security
+
+- The list of downloads, the access key and the login cookies are not in the project folder. On Windows they are in `%LOCALAPPDATA%\Save It`, on Linux in `~/.local/share/save-it`, and on the phone in the private storage of the app.
+- The program only accepts links from the four sites.
+- New yt-dlp versions come from PyPI.
+
+## License
+
+[GPLv3](./LICENSE). youtubedl-android and ffmpeg inside the APK require this license too. yt-dlp is under the Unlicense, Flask under BSD-3-Clause and curl_cffi under MIT. The licenses of Roboto and Open Sans are in `video-indirici/arayuz/yazi/`. The platform logos belong to their owners and are not covered by the GPLv3.
+
+Only download videos that you are allowed to download.
