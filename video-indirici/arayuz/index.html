@@ -74,6 +74,8 @@
   .sekmeler button { min-height: 62px; gap: 10px; font-weight: 500; color: #c1c3ca; }
   .sekmeler button[aria-selected="true"] { color: #fff; }
   .sekmeler .sim { width: 23px; height: 23px; }
+  .im { position: relative; display: inline-flex; }
+  .nokta { position: absolute; top: -3px; right: -7px; width: 8px; height: 8px; border-radius: 50%; }   /* o sekmede süren ya da görülmemiş bir şey var */
   .cizgi { position: absolute; bottom: 0; height: 2px; left: var(--bas); right: var(--son); background: var(--vurgu); pointer-events: none; }
   /* Gidilen yöndeki uç önce, arkadaki uç 42 ms sonra yola çıkar. */
   .cizgi.ileri { transition: right 270ms var(--egri), left 270ms var(--egri) 42ms, background-color 270ms; }
@@ -139,8 +141,8 @@
   .ayar input:checked { background: #eeeff1; } .ayar input:checked::before { transform: translateX(16px); background: #191a1d; }
   .ayar select:disabled { opacity: .45; cursor: default; }
   .ayar > span { padding: 8px 0; } .ayar span small { display: block; margin: 0; }
-  .bolumler { display: flex; gap: 22px; margin-bottom: 10px; box-shadow: inset 0 -1px #ffffff20; }
-  .bolumler button { min-height: 44px; color: var(--soluk); font-weight: 500; border-bottom: 2px solid transparent; }
+  .bolumler { display: flex; gap: 22px; margin-bottom: 10px; box-shadow: inset 0 -1px #ffffff20; overflow-x: auto; scrollbar-width: none; }
+  .bolumler button { flex: none; min-height: 44px; color: var(--soluk); font-weight: 500; border-bottom: 2px solid transparent; }
   .bolumler button[aria-selected="true"] { color: #fff; border-color: #fff; }
   .aciklama { margin-bottom: 14px; font-size: 14px; color: var(--soluk); }
   .ayrinti .kapak { width: 100%; margin: 6px 0 14px; }
@@ -169,7 +171,7 @@
   @media (max-width: 359px) {
     .sekmeler { margin-inline: -10px; }
     .giris { padding-left: 11px; gap: 9px; } #yapistir .sim { display: none; } #yapistir { padding-inline: 11px 9px; }
-    .secenekler { gap: 6px; } .sec { padding: 0 9px; } .kapak { width: 88px; } .satir { gap: 10px; }
+    .bolumler { gap: 12px; } .secenekler { gap: 6px; } .sec { padding: 0 9px; } .kapak { width: 88px; } .satir { gap: 10px; }
   }
   @media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition: none !important; animation: none !important; } }
   .duragan *, .duragan *::before, .duragan *::after { transition: none !important; animation: none !important; }
@@ -210,9 +212,10 @@
   </div>
   <div id="hepsi" hidden>
     <div class="bas"><button class="sade" id="don" type="button"><span data-sim="geri"></span>Geri</button><button class="sade" id="temizle" type="button">Geçmişi temizle</button></div>
-    <h1 id="hepsi-bas" tabindex="-1" style="margin:10px 0 14px">İndirilenler</h1>
-    <div class="giris" style="margin-bottom:8px"><span data-sim="ara"></span><input id="ara" type="search" placeholder="Başlık veya platform ara" aria-label="İndirilenlerde ara" autocomplete="off"></div>
-    <ul id="liste"></ul>
+    <h1 id="hepsi-bas" tabindex="-1" style="margin:10px 0 4px">İndirilenler</h1>
+    <div class="bolumler" id="suzgec" role="tablist" aria-label="Platform" style="margin-bottom:14px"></div>
+    <div class="giris" style="margin-bottom:8px"><span data-sim="ara"></span><input id="ara" type="search" placeholder="Başlık ara" aria-label="İndirilenlerde ara" autocomplete="off"></div>
+    <ul id="liste" role="tabpanel"></ul>
   </div>
 </div></section>
 
@@ -291,17 +294,19 @@ document.body.classList.toggle("duragan", oku("duragan", false));
 /* ---- sekmeler ---- */
 const alan = $("#link"), uyari = $("#uyari");
 const taslak = { youtube: "", instagram: "", twitter: "", tiktok: "" };   // her sekmenin bağlantısı ayrı durur
+const ilkAcilis = oku("sekme", null) === null;
 let secili = oku("sekme", "youtube"), sekmeler = [], cizgi;
+const sekmesiVar = p => sekmeler.some(s => s.dataset.p === p);
 
 function sekmeleriKur() {
   sekmeler = tasarim.sekmeler.filter(s => s.acik).map(({ p, ad }) => {
-    const d = h("button", { id: `sekme-${p}`, onclick: () => sekmeSec(p) }, sim(p), ad);
-    d.dataset.p = p; d.setAttribute("role", "tab"); d.setAttribute("aria-controls", "form");
+    const d = h("button", { id: `sekme-${p}`, onclick: () => sekmeSec(p) }, h("span", { className: "im" }, sim(p)), ad);
+    d.dataset.p = p; d.setAttribute("role", "tab"); d.setAttribute("aria-controls", "form ana");
     return d;
   });
   cizgi = h("span", { className: "cizgi" });
   $(".sekmeler").replaceChildren(...sekmeler, cizgi);
-  const ilk = sekmeler.some(s => s.dataset.p === secili) ? secili : sekmeler[0].dataset.p;
+  const ilk = sekmesiVar(secili) ? secili : sekmeler[0].dataset.p;
   secili = null; sekmeSec(ilk);
 }
 function sekmeSec(p) {
@@ -317,6 +322,34 @@ function sekmeSec(p) {
   alan.placeholder = `${PLATFORMLAR[p].ad} bağlantısı`; alan.setAttribute("aria-label", alan.placeholder);
   alan.value = taslak[p];
   alaniGuncelle();
+  gecmisiCiz(); isleriCiz();   // her sekmenin indirilenleri de kendine ait
+  if (eski >= 0 && !hareketAz.matches && !document.body.classList.contains("duragan"))
+    $("#ana").animate({ opacity: [0, 1], transform: [`translateX(${yeni > eski ? 14 : -14}px)`, "none"] }, { duration: 240, easing: "cubic-bezier(.2, .7, .2, 1)" });
+}
+/* Başka sekmede süren, hata veren ya da henüz görülmemiş bir indirme varsa o sekmede nokta yanar. */
+let gorulen = oku("gorulen", null);
+function noktalar() {
+  if (gecmisNo < 0) return;   // geçmiş daha okunmadı
+  const enYeni = p => gecmis.find(g => g.platform === p)?.zaman ?? 0;
+  gorulen ??= ilkAcilis ? {} : Object.fromEntries(Object.keys(PLATFORMLAR).map(p => [p, enYeni(p)]));
+  const acik = $("#hepsi").hidden ? [secili] : suzgec ? [suzgec] : Object.keys(PLATFORMLAR), once = JSON.stringify(gorulen);
+  if (!document.hidden) for (const p of acik) gorulen[p] = enYeni(p);
+  if (JSON.stringify(gorulen) !== once || !oku("gorulen", null)) sakla("gorulen", gorulen);
+  for (const s of sekmeler) {
+    const p = s.dataset.p, is = p !== secili && sonIsler.find(i => i.platform === p), yeni = p !== secili && enYeni(p) > (gorulen[p] ?? 0);
+    const neden = is ? (is.durum === "hata" ? "indirme durdu" : "indiriliyor") : yeni ? "yeni indirilen var" : "";
+    if ((s.dataset.neden ?? "") === neden) continue;
+    s.dataset.neden = neden; s.querySelector(".nokta")?.remove(); s.removeAttribute("aria-label");
+    if (!neden) continue;
+    const n = h("span", { className: "nokta" }); n.style.background = tasarim.renkler[p];
+    s.querySelector(".im").append(n); s.setAttribute("aria-label", `${s.textContent}, ${neden}`);
+  }
+}
+/* Uygulama açılınca ya da öne gelince: süren indirme başka sekmedeyse oraya geçer. Yarım bırakılmış bir bağlantı varsa karışmaz. */
+function surenineGit() {
+  if (alan.value || !$("#hepsi").hidden || sonIsler.some(i => i.platform === secili)) return;
+  const p = sonIsler.find(i => sekmesiVar(i.platform))?.platform ?? (ilkAcilis && !gorulen ? gecmis[0]?.platform : null);
+  if (p) sekmeSec(p);
 }
 $(".sekmeler").onkeydown = e => {
   const n = sekmeler.findIndex(s => s.dataset.p === secili), son = sekmeler.length - 1;
@@ -342,7 +375,7 @@ function linkePlatform(metin) {
 /* Bağlantı başka platformunsa doğru sekmeye geçer; önceki sekmenin yazısı bozulmaz. */
 function yerlestir(metin) {
   const p = linkePlatform(metin);
-  if (p && p !== secili && sekmeler.some(s => s.dataset.p === p)) { taslak[secili] = ""; sekmeSec(p); }
+  if (p && p !== secili && sekmesiVar(p)) { taslak[secili] = ""; sekmeSec(p); }
   alan.value = metin; alaniGuncelle();
 }
 alan.oninput = () => { const p = linkePlatform(alan.value); p && p !== secili ? yerlestir(alan.value) : alaniGuncelle(); };
@@ -435,6 +468,15 @@ function isKarti(is) {
   k.dataset.id = is.id; k.style.setProperty("--vurgu", tasarim.renkler[is.platform]); k.append(bilgi, x);
   return k;
 }
+/* Her sekmede kendi indirmeleri durur. Sekmesi portalda kapatılmış bir platformunki hepsinde görünür, yoksa hiç görünmezdi. */
+function isleriCiz() {
+  const eski = new Map([...$("#isler").children].map(k => [k.dataset.id, k]));
+  const kartlar = sonIsler.filter(is => is.platform === secili || !sekmesiVar(is.platform)).map(is => {
+    const k = eski.get(is.id) ?? isKarti(is); isiGuncelle(k, is, motorBilgi.motor); return k;
+  });
+  if (kartlar.length !== eski.size || kartlar.some((k, n) => $("#isler").children[n] !== k)) $("#isler").replaceChildren(...kartlar);
+  noktalar();
+}
 function isiGuncelle(k, is, motor) {
   const yazi = durumYazisi(is, motor), hata = is.durum === "hata";
   k.querySelector(".baslik").textContent = is.baslik ?? `${PLATFORMLAR[is.platform].ad} bağlantısı`;
@@ -467,9 +509,9 @@ function kapakKutusu(g) {
   if (g.sure) k.append(h("time", {}, sureYaz(g.sure)));
   return k;
 }
-function satir(g) {
+function satir(g, karisik) {   // karisik: listede her platformdan var, hangisi olduğu yazılsın
   const ad = PLATFORMLAR[g.platform].ad, parcalar = [kaliteKisa(g.kalite), g.boyut ? boyutYaz(g.boyut) : ""].filter(Boolean);
-  const alt = h("span", { className: "alt" }, sim(g.platform), h("span", { className: "platform-ad" }, ad), g.bicim === "MP4" ? null : g.bicim, ...parcalar.map(x => h("span", {}, x)));
+  const alt = h("span", { className: "alt" }, ...(karisik ? [sim(g.platform), h("span", { className: "platform-ad" }, ad)] : []), g.bicim === "MP4" ? null : g.bicim, ...parcalar.map(x => h("span", {}, x)));
   const d = h("button", { className: "satir", onclick: () => ayrinti(g) }, kapakKutusu(g), h("span", { className: "bilgi" }, h("span", { className: "baslik" }, g.baslik), alt),
     g.zaman ? h("span", { className: "gun" }, gunYaz(g.zaman)) : null, Object.assign(sim("daha"), { className: "sim daha" }));
   d.setAttribute("aria-haspopup", "dialog"); d.setAttribute("aria-label", [g.baslik, ad, g.bicim, ...parcalar].filter(Boolean).join(", "));
@@ -477,28 +519,49 @@ function satir(g) {
 }
 const duz = m => m.toLocaleLowerCase("tr-TR").replaceAll("ı", "i").normalize("NFD").replace(/[\u0300-\u036f]/g, "");
 function gecmisiCiz() {
-  const doldur = (ul, liste, bos) => ul.replaceChildren(...(liste.length ? liste.map(satir) : [h("li", { className: "bos" }, bos)]));
-  doldur($("#son"), gecmis.slice(0, 4), tasarim.metin.bos);
-  $("#tumu").hidden = !gecmis.length; $("#temizle").disabled = !gecmis.length;
+  const doldur = (ul, liste, bos, karisik) => ul.replaceChildren(...(liste.length ? liste.map(g => satir(g, karisik)) : [h("li", { className: "bos" }, bos)]));
+  const buSekme = gecmis.filter(g => g.platform === secili);
+  doldur($("#son"), buSekme.slice(0, 4), tasarim.metin.bos);
+  $("#tumu").hidden = !buSekme.length;
   if ($("#hepsi").hidden) return;
-  const ara = duz($("#ara").value.trim());
-  doldur($("#liste"), gecmis.filter(g => duz(`${g.baslik} ${PLATFORMLAR[g.platform].ad} ${g.bicim ?? ""}`).includes(ara)), ara ? "Bu aramayla eşleşen dosya yok." : tasarim.metin.bos);
+  const ara = duz($("#ara").value.trim()), liste = gecmis.filter(g => !suzgec || g.platform === suzgec);
+  $("#temizle").disabled = !liste.length;
+  doldur($("#liste"), liste.filter(g => duz(`${g.baslik} ${PLATFORMLAR[g.platform].ad} ${g.bicim ?? ""}`).includes(ara)), ara ? "Bu aramayla eşleşen dosya yok." : tasarim.metin.bos, !suzgec);
 }
+/* "Tümünü gör" ekranındaki sekmeler. Gelinen sekmeyle açılır, "Tümü" hepsini bir arada gösterir. */
+let suzgec = null;   // null: tümü
+function suzgeciKur() {
+  const sec = (d, p) => { suzgec = p; for (const x of $("#suzgec").children) { x.setAttribute("aria-selected", x === d); x.tabIndex = x === d ? 0 : -1; } gecmisiCiz(); noktalar(); };
+  $("#suzgec").replaceChildren(...[[null, "Tümü"], ...sekmeler.map(s => [s.dataset.p, PLATFORMLAR[s.dataset.p].ad])].map(([p, ad]) => {
+    const d = h("button", { onclick: () => sec(d, p) }, ad);
+    d.setAttribute("role", "tab"); d.setAttribute("aria-controls", "liste"); d.setAttribute("aria-selected", p === suzgec); d.tabIndex = p === suzgec ? 0 : -1; return d;
+  }));
+}
+$("#suzgec").onkeydown = e => {
+  const d = [...$("#suzgec").children], n = d.indexOf(document.activeElement), git = { ArrowRight: n + 1, ArrowLeft: n - 1 }[e.key];
+  if (git === undefined || n < 0) return;
+  e.preventDefault(); const y = d.at(git % d.length); y.focus(); y.click();
+};
 function ayrinti(g) {
   const saniye = s => `${s.toLocaleString("tr-TR")} sn`;
   pencere("Dosya ayrıntıları", h("div", { className: "ayrinti" }, kapakKutusu(g), h("p", { className: "baslik" }, g.baslik),
     h("p", {}, [PLATFORMLAR[g.platform].ad, g.bicim, kaliteKisa(g.kalite), g.boyut && boyutYaz(g.boyut)].filter(Boolean).join(", ")),
     g.zaman ? h("p", {}, gunYaz(g.zaman)) : null, g.indirme ? h("p", {}, `Video ${saniye(g.bulma)} içinde bulundu, ${saniye(g.indirme)} içinde indi.`) : null),
-    h("button", { className: "genis", onclick: () => { pencereyiKapat(); gecmistenSil(g.id, "Geçmişten kaldırıldı."); } }, "Geçmişten kaldır"));
+    h("button", { className: "genis", onclick: () => { pencereyiKapat(); gecmistenSil(`/${g.id}`, "Geçmişten kaldırıldı."); } }, "Geçmişten kaldır"));
 }
-async function gecmistenSil(id, mesaj) {
-  await fetch("/api/gecmis" + (id ? `/${id}` : ""), { method: "DELETE" }); yenile();
+async function gecmistenSil(yol, mesaj) {
+  await fetch("/api/gecmis" + yol, { method: "DELETE" }); yenile();
   bildir(mesaj, "Geri al", async () => { await fetch("/api/gecmis/geri", { method: "POST", headers: { "Content-Type": "application/json" }, body: "{}" }); yenile(); });
 }
-$("#temizle").onclick = () => pencere("Geçmiş temizlensin mi?", h("p", { style: "color:var(--soluk)" }, "Listedeki kayıtlar silinir. İndirdiğin dosyalar yerinde kalır."),
-  h("button", { className: "genis", onclick: () => { pencereyiKapat(); gecmistenSil(null, "Geçmiş temizlendi."); } }, "Tümünü temizle"));
+$("#temizle").onclick = () => {   // hangi sekmedeyse sadece onu temizler
+  const p = suzgec, ad = p && PLATFORMLAR[p].ad;
+  pencere(ad ? `${ad} geçmişi temizlensin mi?` : "Bütün geçmiş temizlensin mi?",
+    h("p", { style: "color:var(--soluk)" }, `${ad ? `Sadece ${ad} kayıtları` : "Dört platformun kayıtları da"} silinir. İndirdiğin dosyalar yerinde kalır.`),
+    h("button", { className: "genis", onclick: () => { pencereyiKapat(); gecmistenSil(p ? `?platform=${p}` : "", ad ? `${ad} geçmişi temizlendi.` : "Geçmiş temizlendi."); } }, "Temizle"));
+};
 function ekran(hepsi) {
   $("#hepsi").hidden = !hepsi; $("#ana").hidden = $("#indirme").hidden = hepsi;
+  if (hepsi) { suzgec = secili; suzgeciKur(); }
   $("#ara").value = ""; gecmisiCiz(); scrollTo(0, 0);
 }
 $("#tumu").onclick = () => { ekran(true); $("#hepsi-bas").focus({ preventScroll: true }); };
@@ -573,6 +636,7 @@ function acilisiBitir() {
 setTimeout(acilisiBitir, 5000);   // bir şey ters giderse perde ekranda kalmasın
 
 /* ---- sunucuyla eşitle ---- */
+let onePlana = true;
 async function yenile() {
   clearTimeout(sayac);
   let veri;
@@ -582,15 +646,14 @@ async function yenile() {
   } catch { sayac = setTimeout(yenile, 3000); return; }
   sonIsler = veri.isler; motorBilgi = veri;
   if (veri.logolar.join() !== logolar.join()) { logolar = veri.logolar; sekmeleriKur(); gecmisiCiz(); }
-  const eski = new Map([...$("#isler").children].map(k => [k.dataset.id, k]));
-  const kartlar = veri.isler.map(is => { const k = eski.get(is.id) ?? isKarti(is); isiGuncelle(k, is, veri.motor); return k; });
-  if (kartlar.length !== eski.size || kartlar.some((k, n) => $("#isler").children[n] !== k)) $("#isler").replaceChildren(...kartlar);
+  if (onePlana) { onePlana = false; surenineGit(); }
+  isleriCiz();
   for (const is of veri.isler) if (is.durum === "hazir" && benim.has(is.id)) kaydet(is);
   // Android'de "hazir" henüz bitmiş değildir: dosya Downloads'a yazılınca iş listeden kendiliğinden düşer.
   const suruyor = veri.isler.some(is => is.durum !== "hata" && (uygulama || is.durum !== "hazir"));
   if (suruyor) sayac = setTimeout(yenile, 400);
 }
-document.addEventListener("visibilitychange", () => { if (!document.hidden) yenile(); });
+document.addEventListener("visibilitychange", () => { if (!document.hidden) { onePlana = true; yenile(); } });
 
 tasarimUygula(window.TASARIM);
 secimiGoster();

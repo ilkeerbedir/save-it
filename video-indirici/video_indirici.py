@@ -59,7 +59,7 @@ ANAHTAR_DOSYASI = VERI / "anahtar.txt"
 CEREZ_DOSYASI = VERI / "cerezler.json"
 KAPAKLAR = VERI / "kapaklar"
 
-GECMIS_SINIRI = 200
+GECMIS_SINIRI = 200            # her platform için ayrı; çok kullanılan biri ötekilerin geçmişini silmesin
 AYNI_ANDA = 2                # aynı anda en fazla kaç video insin
 TESLIMDEN_SONRA = 10 * 60    # telefona inen videonun geçici kopyası kaç sn dursun
 TESLIM_EDILMEYEN = 60 * 60   # hiç alınmayan video kaç sn beklesin
@@ -263,6 +263,16 @@ def gecmisi_oku() -> list[dict]:
         return json.loads(GECMIS_DOSYASI.read_text(encoding="utf-8"))
     except (FileNotFoundError, json.JSONDecodeError):
         return []
+
+
+def gecmise_ekle(yeni: dict) -> None:
+    liste, kac = [], {}
+    for g in [yeni, *gecmisi_oku()]:
+        p = g["platform"]
+        kac[p] = kac.get(p, 0) + 1
+        if kac[p] <= GECMIS_SINIRI:
+            liste.append(g)
+    gecmisi_yaz(liste)
 
 
 def gecmisi_yaz(liste: list[dict]) -> None:
@@ -704,7 +714,7 @@ def dosyayi_ver(is_id, no):
         if not i["_teslim"]:
             i["_teslim"] = time.time()
             alanlar = ("id", "platform", "baslik", "bicim", "kalite", "boyut", "sure", "kapak", "bulma", "indirme")
-            gecmisi_yaz([{k: i[k] for k in alanlar} | {"zaman": int(time.time())}, *gecmisi_oku()][:GECMIS_SINIRI])
+            gecmise_ekle({k: i[k] for k in alanlar} | {"zaman": int(time.time())})
     return send_file(dosya, as_attachment=True, download_name=dosya_adi(i, no))
 
 
@@ -733,11 +743,15 @@ def gecmis():
 @app.delete("/api/gecmis")
 @app.delete("/api/gecmis/<is_id>")
 def gecmisten_sil(is_id=None):
+    """Tek kayıt, bir platformun kayıtları (?platform=youtube) ya da hepsi."""
     global son_silinen
+    platform = request.args.get("platform")
     with kilit:
-        liste = gecmisi_oku()
-        son_silinen = [g for g in liste if is_id in (None, g["id"])]
-        gecmisi_yaz([g for g in liste if g not in son_silinen])
+        son_silinen, kalan = [], []
+        for g in gecmisi_oku():
+            silinsin = is_id in (None, g["id"]) and platform in (None, g["platform"])
+            (son_silinen if silinsin else kalan).append(g)
+        gecmisi_yaz(kalan)
     return "", 204
 
 

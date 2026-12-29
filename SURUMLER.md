@@ -2,6 +2,20 @@
 
 Save It! Android uygulamasının sürüm notları. APK dosyaları [Releases](https://github.com/ilkeerbedir/save-it/releases) sayfasındadır.
 
+## 2.8
+
+**Yenilikler**
+
+- Her sekmede sadece o platformdan indirilenler ve o sırada inen videolar görünüyor.
+- Başka bir sekmede inen ya da yeni inmiş bir video varsa o sekmede nokta yanıyor.
+- "Tümünü gör" ekranında da sekmeler var, "Tümü" hepsini bir arada gösteriyor.
+- Uygulama açıldığında süren bir indirme varsa onun sekmesine geçiyor.
+
+**Değişenler**
+
+- "Geçmişi temizle" artık sadece açık olan sekmenin geçmişini siliyor. Hepsini silmek için önce "Tümü"nü seç.
+- Geçmişteki 200 kayıt sınırı her platform için ayrı. Önceden dördü için toplamdı.
+
 ## 2.7
 
 **Düzeltilenler**
