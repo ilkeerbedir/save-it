@@ -20,11 +20,22 @@ Link kopieren, Instagram schließen, zur Download-App wechseln: Wer macht sich e
 - Zeigt die Downloads jeder Plattform in einem eigenen Tab. Ein Punkt am Tab bedeutet: Dort wird gerade ein Video geladen oder es ist ein neues da.
 - Speichert die Dateien im normalen Download-Ordner. In der App steht nur eine Liste.
 
-| Download | Liste | Optionen |
-| :---: | :---: | :---: |
-| <img src="./gorseller/indirme.gif" width="260" alt="Ein Link wird eingefügt, das Video wird geladen und erscheint in der Liste"> | <img src="./gorseller/indirilenler.png" width="260" alt="Die Downloads aller Plattformen in einer Liste, darüber die Auswahl der Plattform und die Suche"> | <img src="./gorseller/paylasim.png" width="260" alt="Der Tab Paylaşım (Teilen) in den Einstellungen: ohne Nachfrage herunterladen, Format und Qualität"> |
+<table>
+<tr>
+<td width="50%" align="center" valign="top"><b>Teilen-Menü</b><br><br><img src="./gorseller/paylas.gif" width="300" alt="In einer Video-App wird auf Teilen getippt und Save It! gewählt, danach läuft schon das nächste Video, während das erste geladen wird"><br>Wenn du unter „Teilen“ Save It! wählst, wird das Video im Hintergrund geladen und die App geht nicht auf. Diese Animation ist nur ein Beispiel, das Menü sieht auf jedem Handy anders aus.</td>
+<td width="50%" align="center" valign="top"><b>Link einfügen</b><br><br><img src="./gorseller/indirme.gif" width="300" alt="Ein Link wird eingefügt, das Video wird geladen und erscheint in der Liste"><br>Du fügst den Link ein und tippst auf den Download-Knopf. Danach steht das Video in der Liste von diesem Tab.</td>
+</tr>
+<tr>
+<td width="50%" align="center" valign="top"><b>Der richtige Tab</b><br><br><img src="./gorseller/sekme.gif" width="300" alt="Im YouTube-Tab wird ein TikTok-Link eingefügt, die App wechselt zum TikTok-Tab, und ein Punkt am Tab zeigt den laufenden Download"><br>Wenn der Link zu einer anderen Plattform gehört, wechselt die App zu diesem Tab. Der Punkt am Tab zeigt, dass dort ein Video geladen wird.</td>
+<td width="50%" align="center" valign="top"><b>Nur der Ton</b><br><br><img src="./gorseller/mp3.gif" width="300" alt="MP3 und 320 kbps werden gewählt, dann wird der Ton eines Videos geladen"><br>Beim Format MP3 wählst du die Tonqualität und nicht die Videoqualität.</td>
+</tr>
+<tr>
+<td width="50%" align="center" valign="top"><b>Suche</b><br><br><img src="./gorseller/arama.gif" width="300" alt="In allen Downloads wird nach dem Wort göl (See) gesucht, danach werden nur die Downloads von Reddit gezeigt"><br>Du kannst die Downloads aller Plattformen zusammen sehen, nach dem Titel suchen oder nur eine Plattform anzeigen.</td>
+<td width="50%" align="center" valign="top"><b>Einstellungen</b><br><br><img src="./gorseller/ayarlar.gif" width="300" alt="Im Tab Paylaşım (Teilen) der Einstellungen werden Qualität und Format geändert, Sormadan indir (Ohne Nachfrage laden) wird aus- und wieder eingeschaltet"><br>Format und Qualität für Videos aus dem Teilen-Menü. Wenn „Sormadan indir“ (Ohne Nachfrage laden) aus ist, geht die App auf und du wählst das Format dort.</td>
+</tr>
+</table>
 
-Die Bilder kommen aus der App selbst, die Videos in der Liste sind Beispiele. Die Oberfläche gibt es nur auf Türkisch. Die Änderungen in jeder Version stehen in [SURUMLER.md](./SURUMLER.md), auch auf Türkisch.
+Außer beim Teilen-Menü kommen die Bilder aus der App selbst. Die Videos darin sind Beispiele. Die Oberfläche gibt es nur auf Türkisch. Die Änderungen in jeder Version stehen in [SURUMLER.md](./SURUMLER.md), auch auf Türkisch.
 
 ## Unterstützte Links
 
@@ -71,7 +82,7 @@ Eine App für das iPhone gibt es nicht.
 
 Das Programm läuft auf dem Computer und du benutzt es im Browser. Du brauchst Python 3.10 oder neuer.
 
-![Save It! auf dem Computer, im Browser geöffnet](./gorseller/bilgisayar.png)
+![Save It! auf dem Computer, im Browser geöffnet: 4K wird gewählt und zwei Videos werden gleichzeitig geladen](./gorseller/bilgisayar.gif)
 
 Unter Windows machst du einen Doppelklick auf `video-indirici/baslat.bat`. Die Datei installiert die Pakete und aktualisiert sie bei jedem Start. Handys im gleichen WLAN können sich dann auch verbinden.
 
@@ -98,6 +109,10 @@ python video-indirici/video_indirici.py
 - Manche Videos sieht man nur mit einem Konto. Auf Android erscheint dann für Instagram, X, TikTok und Reddit der Knopf „Giriş yap“ (Anmelden). Auf dem Computer brauchst du `--tarayici`.
 - Wenn eine der Seiten etwas ändert, können Downloads von dort nicht funktionieren, bis es ein Update für yt-dlp gibt. Die Android-App sucht selbst nach einer neuen Version.
 
+So sieht es auf dem Handy aus, wenn ein Video ein Konto braucht. Nach der Anmeldung startet der Download von selbst neu. Die Anmeldeseite dazwischen ist in der Animation nicht zu sehen.
+
+<img src="./gorseller/giris.gif" width="300" alt="Ein Video auf X braucht ein Konto, der Knopf Giriş yap (Anmelden) wird gedrückt und der Download startet neu">
+
 ## Ordner
 
 | Pfad | Inhalt |
@@ -108,7 +123,7 @@ python video-indirici/video_indirici.py
 | `android/java/` | Android-Bildschirm, Teilen-Menü, Downloads im Hintergrund und Benachrichtigungen |
 | `android/python/` | Der Teil auf dem Handy, das Update für yt-dlp und die Verbindung, die wie ein Browser aussieht |
 | `android/derle.sh` | Das Skript, das die APK baut (Linux) |
-| `gorseller/` | Die Screenshots in der README |
+| `gorseller/` | Die Bilder und Animationen in der README |
 
 ## APK bauen
 
