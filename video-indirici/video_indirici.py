@@ -1,5 +1,5 @@
 """
-Save It! Kişisel video indirici: YouTube, Instagram, X, TikTok
+Save It! Kişisel video indirici: YouTube, Instagram, X, TikTok, Reddit
 
 Program bilgisayarda çalışır, arayüzü telefonun tarayıcısında açılır.
 Video telefona iner; burada sadece başlıklardan oluşan bir geçmiş tutulur.
@@ -82,7 +82,8 @@ son_silinen: list[dict] = []  # "Geri al" için
 
 # ---------------------------------------------------------------- yt-dlp
 
-SITELER = ("Youtube", "Instagram", "Twitter", "TikTok")
+# Streamable ve Imgur sekme değil: Reddit gönderilerindeki videoların bir kısmı orada durur.
+SITELER = ("Youtube", "Instagram", "Twitter", "TikTok", "Reddit", "Streamable", "Imgur")
 motor_kilidi = threading.Lock()
 motor = None
 
@@ -96,8 +97,9 @@ def motoru_yukle():
             import yt_dlp
             from yt_dlp.extractor import gen_extractor_classes
             from yt_dlp.version import __version__
-            # 1.700'den fazla sitenin tamamı yerine sadece bu dördü yüklenir.
+            # 1.700'den fazla sitenin tamamı yerine sadece bunlar yüklenir.
             siteler = [ie for ie in gen_extractor_classes() if ie.ie_key().startswith(SITELER)]
+            siteler = [reddit_okuyucu(siteler) if ie.ie_key() == "Reddit" else ie for ie in siteler]
             motor = types.SimpleNamespace(yt=yt_dlp, siteler=siteler, surum=__version__)
     return motor
 
@@ -105,9 +107,113 @@ def motoru_yukle():
 def indirici_ac(secenekler: dict):
     m = motoru_yukle()
     ydl = m.yt.YoutubeDL(secenekler, auto_init=False)
-    for site in m.siteler:
-        ydl.add_info_extractor(site)
+    for site in m.siteler:   # bizim sınıfımız nesne olarak verilir, yoksa yt-dlp adından kendi Reddit'ini bulur
+        ydl.add_info_extractor(site() if site.ie_key() == "Reddit" else site)
     return ydl
+
+
+def reddit_okuyucu(siteler):
+    """yt-dlp'nin Reddit sınıfını, girişsiz de çalışan bir ilk adımla genişletir.
+
+    Reddit gönderi bilgisini artık çoğu zaman sadece giriş yapmış hesaba veriyor. Başka sitelere gömülsün diye
+    yayınladığı embed.reddit.com sayfası ise herkese açık ve videonun adreslerini taşıyor. Önce oraya bakılır,
+    orada yoksa (yaş sınırı, kapalı topluluk) yt-dlp'nin kendi yolu denenir; o da giriş ister.
+    """
+    from yt_dlp.extractor.reddit import RedditIE
+    from yt_dlp.utils import ExtractorError, clean_html, extract_attributes, int_or_none, traverse_obj, variadic
+
+    ETIKET = r"""<%s\b(?:[^>"']|"[^"]*"|'[^']*')*>"""
+
+    class Reddit(RedditIE):
+        IE_NAME = "Reddit"
+        _VALID_URL = [*variadic(RedditIE._VALID_URL), r"https?://(?:cf\.)?v\.redd\.it/(?P<id>[a-z0-9]+)"]
+
+        @classmethod
+        def ie_key(cls):
+            return "Reddit"
+
+        def _real_initialize(self):
+            pass   # yt-dlp burada oturum açmaya çalışır, gömülü sayfa için gerekmez
+
+        def _json(self, metin):
+            try:
+                return json.loads(metin or "{}") or {}
+            except ValueError:
+                return {}
+
+        def _akislar(self, no, akis, paket=None):
+            """Sesli hazır MP4'ler (en çok iki dakikalık videolarda var) ve her videoda olan HLS listesi."""
+            bicimler = []
+            for k in traverse_obj(paket, ("playbackMp4s", "permutations", ..., "source", {dict})):
+                if reddit_dosyasi(k.get("url")):
+                    en, boy = (int_or_none(traverse_obj(k, ("dimensions", x))) for x in ("width", "height"))
+                    bicimler.append({"url": k["url"], "format_id": f"mp4-{boy}", "ext": "mp4", "width": en, "height": boy, "acodec": "aac",
+                                     "vcodec": "vp9" if "VP9" in str(k.get("videoCodec")).upper() else "h264"})
+            if reddit_dosyasi(akis):
+                if ".m3u8" in akis:
+                    bicimler += self._extract_m3u8_formats_and_subtitles(akis, no, "mp4", m3u8_id="hls", fatal=False)[0]
+                else:   # GIF gönderisi: Reddit onu sessiz bir MP4 olarak verir
+                    bicimler.append({"url": akis, "format_id": "gif", "ext": "mp4", "vcodec": "h264", "acodec": "none"})
+            return bicimler
+
+        def _real_extract(self, url):
+            parca = urlparse(url)
+            no = self._match_id(url)
+            if parca.hostname.endswith("v.redd.it"):   # gönderisi bulunamayan çıplak video linki
+                bicimler = self._akislar(no, f"https://v.redd.it/{no}/HLSPlaylist.m3u8")
+                if not bicimler:
+                    raise ExtractorError("Video unavailable", expected=True)
+                return {"id": no, "title": "Reddit videosu", "formats": bicimler}
+
+            topluluk = re.match(r"/(r|user)/([^/]+)/", parca.path)
+            yol = f"/r/{'u_' if topluluk[1] == 'user' else ''}{topluluk[2]}" if topluluk else "/r/all"
+            sayfa = self._download_webpage(f"https://embed.reddit.com{yol}/comments/{no}/", no, "Gömülü sayfa okunuyor", fatal=False) or ""
+            bilgi = self._gomuluden(sayfa, no, parca.path)
+            if bilgi:
+                return bilgi
+            hazir = self.get_param("reddit_akisi") or {}   # eklenti, kullanıcının açık sayfasındaki oynatıcıdan okur
+            if bicimler := self._akislar(no, hazir.get("akis")):
+                return {"id": no, "title": hazir.get("baslik") or "Reddit videosu", "formats": bicimler}
+            super()._real_initialize()
+            return super()._real_extract(url)
+
+        def _gomuluden(self, sayfa, no, yol):
+            baslik = clean_html(self._search_regex(
+                (r"<shreddit-embed-title[^>]*>(.+?)</shreddit-embed-title>", r"<h1[^>]*>(.+?)</h1>"), sayfa, "başlık", default=None, flags=re.S))
+            oynaticilar = [extract_attributes(o) for o in re.findall(ETIKET % "shreddit-player", sayfa)]
+            oynatici = next((o for o in oynaticilar if o.get("post-id") == f"t3_{no}"), None) or next(iter(oynaticilar), {})
+            baslik = baslik or oynatici.get("post-title")
+            if not baslik and (ad := re.search(rf"/comments/{no}/([^/]+)", yol)):
+                baslik = ad[1].replace("_", " ")
+            paket = self._json(oynatici.get("packaged-media-json"))
+            if bicimler := self._akislar(no, oynatici.get("src"), paket):
+                kapak = next((e.get("src") for e in map(extract_attributes, re.findall(ETIKET % "img", sayfa)) if e.get("slot") == "poster"), None)
+                return {"id": no, "title": baslik or "Reddit videosu", "formats": bicimler, "thumbnail": oynatici.get("poster") or kapak,
+                        "duration": int_or_none(traverse_obj(paket, ("playbackMp4s", "duration")))}
+
+            # Oynatıcı yok: video başka bir sitede olabilir ya da gönderide hiç yoktur.
+            gonderi = next((g for e in re.findall(r'data-faceplate-tracking-context="([^"]+)"', sayfa)
+                            if (g := traverse_obj(self._json(unescape(e)), ("post", {dict})))), {})
+            hedef, tur = str(gonderi.get("url") or ""), gonderi.get("type")
+            if hedef.startswith("/"):
+                hedef = f"https://www.reddit.com{hedef}"
+            if "removed_by_moderator" in hedef:
+                raise LinkHatasi("Bu gönderi kaldırılmış.")
+            if f"/comments/{no}" not in hedef and (self.suitable(hedef) or any(s.suitable(hedef) for s in siteler if s.ie_key() != "Reddit")):
+                return {"_type": "url_transparent", "url": hedef, "title": baslik, "alt_title": baslik}
+            if tur in ("image", "gallery", "text"):
+                raise LinkHatasi("Bu gönderide video yok.")
+            if tur == "link" and not reddit_dosyasi(hedef):
+                raise LinkHatasi("Bu gönderi başka bir siteye link veriyor, içinde inecek video yok.")
+            return None
+
+    return Reddit
+
+
+def reddit_dosyasi(adres) -> bool:
+    """Reddit'in kendi video sunucularından birinin adresi mi."""
+    parca = urlparse(str(adres or ""))
+    return parca.scheme == "https" and (parca.hostname or "").endswith(".redd.it")
 
 
 # ---------------------------------------------------------------- linkler
@@ -129,12 +235,19 @@ PLATFORMLAR = {
         {"tiktok.com", "www.tiktok.com", "m.tiktok.com", "lite.tiktok.com", "vm.tiktok.com", "vt.tiktok.com"},
         re.compile(r"^/(@[\w.-]*/video/\d+|t/\w+|embed/\d+|share/video/\d+)"),
     ),
+    "reddit": (
+        {"reddit.com", "www.reddit.com", "old.reddit.com", "new.reddit.com", "m.reddit.com", "np.reddit.com", "sh.reddit.com",
+         "amp.reddit.com", "embed.reddit.com", "redd.it", "v.redd.it"},
+        re.compile(r"^/(((r|u|user)/[\w-]+/)?comments/\w+|(r|u|user)/[\w-]+/s/\w+|video/\w+)"),
+    ),
 }
 
 
 # Instagram'ın "Paylaş" linki: videonun değil, ona yönlendiren bir ara sayfanın adresi
 PAYLASIM = re.compile(r"^/share/((p|tv|reels?)/)?[\w-]+/?$")
-KISA_ADRESLER = {"youtu.be", "vm.tiktok.com", "vt.tiktok.com"}
+REDDIT_GONDERI = re.compile(r"^/(?:(r|u|user)/([\w-]+)/)?comments/(\w+)(?:/([^/]+))?")
+KISA_ADRESLER = {"youtu.be", "vm.tiktok.com", "vt.tiktok.com", "redd.it", "v.redd.it"}
+TARAYICI_KIMLIGI = "Mozilla/5.0 (Linux; Android 14) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/142.0.0.0 Mobile Safari/537.36"
 
 
 class LinkHatasi(Exception):
@@ -167,9 +280,21 @@ def linki_coz(metin: str) -> tuple[str, str]:
             # yt-dlp bu iki siteyi m. ya da lite. gibi alt adreslerle tanımıyor
             if ad in ("instagram", "tiktok") and not kisa_link:
                 link = parca._replace(scheme="https", netloc=f"www.{ad}.com").geturl()
+            if ad == "reddit":   # sondaki takip bilgisi atılır, uzun linkler tek biçime girer
+                adres = parca.hostname if kisa_link else "www.reddit.com"
+                link = reddit_gonderisi(link) or f"https://{adres}{parca.path}"
             return ad, link
         raise LinkHatasi(VIDEO_DEGIL)
-    raise LinkHatasi("Bu site desteklenmiyor. YouTube, Instagram, X ya da TikTok linki yapıştır.")
+    raise LinkHatasi("Bu site desteklenmiyor. YouTube, Instagram, X, TikTok ya da Reddit linki yapıştır.")
+
+
+def reddit_gonderisi(adres: str) -> str | None:
+    """Adres bir Reddit gönderisiyse sade halini verir."""
+    parca = urlparse(adres)
+    if parca.hostname not in PLATFORMLAR["reddit"][0] or parca.hostname in KISA_ADRESLER or not (m := REDDIT_GONDERI.match(parca.path)):
+        return None
+    tur, yer, no, ad = m.groups()
+    return "https://www.reddit.com" + (f"/{'r' if tur == 'r' else 'user'}/{yer}" if yer else "") + f"/comments/{no}/" + (f"{ad}/" if ad else "")
 
 
 class Yonlendirmesiz(urllib.request.HTTPRedirectHandler):
@@ -202,7 +327,7 @@ def paylasimi_coz(link: str) -> str:
     kimlik = urlparse(link).path.strip("/").split("/")[-1]
     kisa = f"https://www.instagram.com/share/{kimlik}/"
     cerez = cerezleri_oku().get("instagram")
-    tarayici = {"User-Agent": "Mozilla/5.0 (Linux; Android 14) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/142.0.0.0 Mobile Safari/537.36"}
+    tarayici = {"User-Agent": TARAYICI_KIMLIGI}
     denemeler = [(link, {"User-Agent": "curl/8.10.1"}), (kisa, {"User-Agent": "curl/8.10.1"}),
                  (link, tarayici | ({"Cookie": cerez} if cerez else {}))]
     baglandi = baska_yer = False
@@ -245,6 +370,53 @@ def paylasimi_coz(link: str) -> str:
     if ayar["mobil"] and not cerez:
         raise motoru_yukle().yt.utils.DownloadError("login required for share link")
     raise LinkHatasi("Instagram bu paylaşım linkini açmadı. Linki tarayıcıda aç, adres çubuğundaki /reel/ ile başlayan linki kopyalayıp yapıştır.")
+
+
+def reddit_linkini_coz(link: str) -> str:
+    """Uygulamadaki Paylaş'ın verdiği /s/ linkini ve redd.it kısa linklerini gönderinin adresine çevirir."""
+    toplulugu_belli = lambda a: a and not a.startswith("https://www.reddit.com/comments/")
+    if toplulugu_belli(hazir := reddit_gonderisi(link)):
+        return hazir
+    acici = urllib.request.build_opener(Yonlendirmesiz)
+    cerez = cerezleri_oku().get("reddit")
+    adres, bulunan = link, hazir
+    for _ in range(6):
+        parca = urlparse(adres)
+        basliklar = {"User-Agent": TARAYICI_KIMLIGI, "Accept": "text/html"}
+        if cerez and parca.hostname == "www.reddit.com":
+            basliklar["Cookie"] = cerez
+        try:
+            with acici.open(urllib.request.Request(adres, headers=basliklar), timeout=15) as y:
+                sayfa = y.read(2_000_000).decode("utf-8", "replace")
+            etiketler = re.findall(r"<(?:link|meta|shreddit-redirect)\b[^>]*>", sayfa)
+            hedefler = [unescape(u) for e in etiketler if re.search("canonical|og:url|shreddit-redirect", e)
+                        for u in re.findall(r"(?:href|content)=[\"'](/[^\"']+|https://[^\"']+)", e)]
+            bulunan = next(filter(None, (reddit_gonderisi(urljoin(adres, h)) for h in hedefler)), bulunan)
+            break
+        except urllib.error.HTTPError as yanit:
+            yer = yanit.headers.get("Location")
+            yanit.close()
+            if yanit.code not in (301, 302, 303, 307, 308) or not yer:
+                break
+            adres = urljoin(adres, yer)
+            if gonderi := reddit_gonderisi(adres):
+                bulunan = gonderi
+                if toplulugu_belli(gonderi):
+                    break
+            parca = urlparse(adres)
+            if parca.scheme != "https" or parca.hostname not in PLATFORMLAR["reddit"][0] or "/login" in parca.path:
+                break   # Reddit dışına çıkma
+        except OSError as hata:
+            if bulunan:
+                break
+            raise motoru_yukle().yt.utils.DownloadError(f"connection: {hata}")
+    if bulunan:
+        return bulunan
+    if video := re.match(r"^https://(?:v\.redd\.it|www\.reddit\.com/video)/(\w+)", link):
+        return f"https://v.redd.it/{video[1]}"   # gönderisi bulunamadı, video yine de iner
+    if ayar["mobil"] and not cerez:
+        raise motoru_yukle().yt.utils.DownloadError("login required for share link")
+    raise LinkHatasi("Reddit bu kısa linki açmadı. Linki tarayıcıda aç, adres çubuğundaki uzun linki kopyalayıp yapıştır.")
 
 
 # ---------------------------------------------------------------- geçmiş
@@ -298,9 +470,11 @@ def ffmpeg_yolu() -> str | None:
 
 
 def baslik_sec(bilgi: dict, platform: str) -> str:
-    """YouTube'un kendi başlığı var; diğerlerinde gönderi yazısının ilk satırı daha anlamlı."""
+    """YouTube ve Reddit'in kendi başlığı var; diğerlerinde gönderi yazısının ilk satırı daha anlamlı."""
     adaylar = [bilgi.get("title")]
-    if platform != "youtube":
+    if platform == "reddit":
+        adaylar.insert(0, bilgi.get("alt_title"))   # yt-dlp title'ı 72 harfte keser, bu tam hali
+    elif platform != "youtube":
         adaylar.insert(0, bilgi.get("description"))
     for aday in adaylar:
         satirlar = [s.strip() for s in (aday or "").splitlines() if s.strip()]
@@ -337,7 +511,7 @@ def cerezleri_ekle(ydl, platform: str) -> None:
                 True, int(time.time()) + 30 * 86400, False, None, None, {}))
 
 
-CEREZ_ALANLARI = {"instagram": ".instagram.com", "twitter": ".x.com", "tiktok": ".tiktok.com"}
+CEREZ_ALANLARI = {"instagram": ".instagram.com", "twitter": ".x.com", "tiktok": ".tiktok.com", "reddit": ".reddit.com"}
 
 
 def cerezleri_oku() -> dict:
@@ -349,14 +523,22 @@ def cerezleri_oku() -> dict:
 
 def hatayi_cevir(hata: str) -> str:
     h = hata.lower()
+    if "subreddit" in h and "private" in h:
+        return "Bu gönderi gizli bir toplulukta."
     if any(k in h for k in ("private", "only available for registered users who follow")):
         return "Bu video gizli bir hesaba ait."
     if giris_istiyor(hata):
         if ayar["mobil"]:
             return "Bu video giriş istiyor."
         return "Bu video giriş istiyor. Bilgisayarda hesabına Firefox'tan gir, programı --tarayici firefox ile aç."
-    if any(k in h for k in ("no video", "there is no video", "unsupported url")):
+    if any(k in h for k in ("no video", "there is no video", "unsupported url", "no suitable extractor", "no media found")):
         return "Bu gönderide video yok."
+    if "obtain file audio codec" in h:
+        return "Bu videonun sesi yok."
+    if "video is processing" in h:
+        return "Video sitede hâlâ işleniyor. Biraz sonra tekrar dene."
+    if any(k in h for k in ("429", "too many requests", "unable to access the reddit api")):
+        return "Site şu an çok istek geldiğini söylüyor. Birkaç dakika sonra tekrar dene."
     if any(k in h for k in ("unavailable", "not available", "removed", "404", "does not exist")):
         return "Video kaldırılmış ya da bu ülkede açık değil."
     if any(k in h for k in ("resolve", "timed out", "connection", "connect", "network", "proxy")):
@@ -491,6 +673,7 @@ def indir(is_id: str) -> None:
         "quiet": True,
         "no_warnings": True,
         "noprogress": True,
+        "reddit_akisi": isim["_akis"],
         **bicim_secenekleri(isim["bicim"], isim["_kalite"]),
     }
     if ffmpeg := ffmpeg_yolu():
@@ -511,6 +694,9 @@ def indir(is_id: str) -> None:
             cerezleri_ekle(ydl, isim["platform"])
             if isim["platform"] == "instagram" and PAYLASIM.match(urlparse(isim["link"]).path):
                 isim["link"] = paylasimi_coz(isim["link"])
+                iptale_bak()
+            if isim["platform"] == "reddit":
+                isim["link"] = reddit_linkini_coz(isim["link"])
                 iptale_bak()
             bilgi = bilgiyi_al(ydl, isim)
             isim["bulma"] = round(time.time() - basla, 1)
@@ -688,6 +874,7 @@ def indirmeyi_baslat():
     bicim, kalite = istek.get("bicim", "MP4"), istek.get("kalite", 1080)
     if bicim not in BICIMLER or kalite not in (SES_KALITELERI if bicim == "MP3" else VIDEO_KALITELERI):
         abort(400)
+    akis = {"akis": istek["akis"], "baslik": str(istek.get("baslik") or "")[:300]} if platform == "reddit" and reddit_dosyasi(istek.get("akis")) else None
     with kilit:
         for i in isler.values():
             if (i["link"], i["_istenen"], i["_kalite"]) == (link, bicim, kalite) and not i["_bitis"] and not i["_iptal"]:
@@ -697,7 +884,7 @@ def indirmeyi_baslat():
             "id": is_id, "platform": platform, "link": link, "baslik": None, "bicim": bicim, "kalite": "",
             "durum": "araniyor", "yuzde": 0, "hata": None, "giris": False, "boyut": 0, "sure": 0, "kapak": False,
             "bulma": 0, "indirme": 0, "_kalite": kalite, "_istenen": bicim, "_iptal": False,
-            "_akislar": [], "_dosyalar": [], "_bitis": None, "_teslim": None,
+            "_akis": akis, "_akislar": [], "_dosyalar": [], "_bitis": None, "_teslim": None,
         }
     threading.Thread(target=indir, args=(is_id,), daemon=True).start()
     return jsonify(id=is_id, platform=platform)

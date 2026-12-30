@@ -447,6 +447,9 @@ public final class AnaEkran extends Activity implements Motor.Dinleyici {
         if ("tiktok".equals(platform)) {
             return new String[]{"https://www.tiktok.com/login", "https://www.tiktok.com/", "sessionid="};
         }
+        if ("reddit".equals(platform)) {
+            return new String[]{"https://www.reddit.com/login/", "https://www.reddit.com/", "reddit_session="};
+        }
         return null;
     }
 

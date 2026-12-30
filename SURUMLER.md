@@ -2,6 +2,21 @@
 
 Save It! Android uygulamasının sürüm notları. APK dosyaları [Releases](https://github.com/ilkeerbedir/save-it/releases) sayfasındadır.
 
+## 2.9.1
+
+**Yenilikler**
+
+- Reddit sekmesi geldi. Gönderi linkleri, Reddit uygulamasında Paylaş'tan gelen kısa linkler ve v.redd.it linkleri iniyor.
+- Herkese açık Reddit gönderileri için hesap gerekmiyor. Yaş sınırı olanlarda "Giriş yap" düğmesi çıkıyor.
+- Videosu YouTube ya da Streamable'da duran Reddit gönderileri de iniyor.
+- Gönderide video yoksa ya da gönderi silinmişse kartta sebebi yazıyor.
+
+**Değişenler**
+
+- Sekmeler beşe çıktığı için telefonda yazıları biraz küçüldü.
+- Instagram sekmesinin rengi mor oldu.
+- Sesi olmayan bir videoda MP3 seçilince artık "Bu videonun sesi yok." yazıyor.
+
 ## 2.8
 
 **Yenilikler**
