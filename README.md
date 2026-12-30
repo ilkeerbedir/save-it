@@ -2,7 +2,7 @@
 
 **English** · [Türkçe](./README.tr.md) · [Deutsch](./README.de.md)
 
-I built Save It! to download videos from YouTube, Instagram, X and TikTok in the quality I want, without watching ads.
+I built Save It! to download videos from YouTube, Instagram, X, TikTok and Reddit in the quality I want, without watching ads.
 
 Downloading straight from Instagram leaves a watermark, and on download sites I had to watch a million ads. In the end I decided to build my own app. It has no ads and I pick the quality myself.
 
@@ -53,7 +53,7 @@ With `--ag`, the program prints an address that ends with `?k=` and a key. Anyon
 
 ## Known limits
 
-- Some videos are only visible with an account. On Android, a "Giriş yap" (Log in) button appears for Instagram, X and TikTok. On the computer you need `--tarayici`.
+- Some videos are only visible with an account. On Android, a "Giriş yap" (Log in) button appears for Instagram, X, TikTok and Reddit. On the computer you need `--tarayici`.
 - When one of the sites changes something, downloads from it can fail until yt-dlp is updated. The Android app looks for a new version by itself.
 
 ## Folders
@@ -83,7 +83,7 @@ The signing key is not in this repository. The script looks for `imza.p12` and `
 ## Data and security
 
 - The list of downloads, the access key and the login cookies are not in the project folder. On Windows they are in `%LOCALAPPDATA%\Save It`, on Linux in `~/.local/share/save-it`, and on the phone in the private storage of the app.
-- The program only accepts links from the four sites.
+- The program only accepts links from the five sites.
 - New yt-dlp versions come from PyPI.
 
 ## License

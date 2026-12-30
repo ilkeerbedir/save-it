@@ -2,7 +2,7 @@
 
 [English](./README.md) · [Türkçe](./README.tr.md) · **Deutsch**
 
-Ich habe Save It! entwickelt, um Videos von YouTube, Instagram, X und TikTok ohne Werbung und in der gewünschten Qualität herunterzuladen.
+Ich habe Save It! entwickelt, um Videos von YouTube, Instagram, X, TikTok und Reddit ohne Werbung und in der gewünschten Qualität herunterzuladen.
 
 Wenn ich direkt in Instagram herunterlade, ist ein Wasserzeichen im Video, und auf Downloadseiten musste ich eine Million Werbevideos ansehen. Am Ende habe ich beschlossen, selbst eine App zu entwickeln. Sie hat keine Werbung und ich wähle die Qualität selbst.
 
@@ -53,7 +53,7 @@ Mit `--ag` zeigt das Programm eine Adresse, die mit `?k=` und einem Schlüssel e
 
 ## Bekannte Grenzen
 
-- Manche Videos sieht man nur mit einem Konto. Auf Android erscheint dann für Instagram, X und TikTok der Knopf „Giriş yap“ (Anmelden). Auf dem Computer brauchst du `--tarayici`.
+- Manche Videos sieht man nur mit einem Konto. Auf Android erscheint dann für Instagram, X, TikTok und Reddit der Knopf „Giriş yap“ (Anmelden). Auf dem Computer brauchst du `--tarayici`.
 - Wenn eine der Seiten etwas ändert, können Downloads von dort nicht funktionieren, bis es ein Update für yt-dlp gibt. Die Android-App sucht selbst nach einer neuen Version.
 
 ## Ordner
@@ -83,7 +83,7 @@ Der Schlüssel für die Signatur ist nicht in diesem Repository. Das Skript such
 ## Daten und Sicherheit
 
 - Die Liste der Downloads, der Schlüssel für den Zugang und die Cookies liegen nicht im Projektordner. Unter Windows sind sie in `%LOCALAPPDATA%\Save It`, unter Linux in `~/.local/share/save-it` und auf dem Handy im eigenen Speicher der App.
-- Das Programm akzeptiert nur Links von den vier Seiten.
+- Das Programm akzeptiert nur Links von den fünf Seiten.
 - Neue Versionen von yt-dlp kommen von PyPI.
 
 ## Lizenz

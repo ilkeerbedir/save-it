@@ -2,7 +2,7 @@
 
 [English](./README.md) · **Türkçe** · [Deutsch](./README.de.md)
 
-Save It!'i YouTube, Instagram, X ve TikTok'tan reklam izlemeden, istediğim kalitede video indirmek için geliştirdim.
+Save It!'i YouTube, Instagram, X, TikTok ve Reddit'ten reklam izlemeden, istediğim kalitede video indirmek için geliştirdim.
 
 Instagram'dan direkt indirince filigran koyuyor, sitelerden indirince de milyon tane reklam izliyordum. En sonunda kendi uygulamamı geliştirmeye karar verdim. Reklam yok, kaliteyi kendim seçiyorum.
 
@@ -53,7 +53,7 @@ Sonra `http://localhost:8080` adresini aç.
 
 ## Bilinen sınırlar
 
-- Bazı videolar sadece hesapla görünüyor. Android'de Instagram, X ve TikTok için "Giriş yap" düğmesi çıkar, bilgisayarda `--tarayici` gerekir.
+- Bazı videolar sadece hesapla görünüyor. Android'de Instagram, X, TikTok ve Reddit için "Giriş yap" düğmesi çıkar, bilgisayarda `--tarayici` gerekir.
 - Sitelerden biri bir şeyi değiştirince yt-dlp güncellenene kadar oradan indirme bozulabilir. Android uygulaması yeni sürüme kendisi bakıyor.
 
 ## Klasörler
@@ -83,7 +83,7 @@ Araçlar: JDK, `aapt2`, `dalvik-exchange`, `zipalign`, `apksigner`, Python 3.12 
 ## Veriler ve güvenlik
 
 - İndirilenler listesi, giriş anahtarı ve oturum çerezleri proje klasöründe durmaz. Windows'ta `%LOCALAPPDATA%\Save It`, Linux'ta `~/.local/share/save-it`, telefonda uygulamanın kendi alanındadır.
-- Program sadece dört sitenin linkini kabul eder.
+- Program sadece beş sitenin linkini kabul eder.
 - yt-dlp'nin yeni sürümleri PyPI'dan iner.
 
 ## Lisans
