@@ -41,7 +41,13 @@ Links to profiles and playlists don't work. A live stream can only be downloaded
 ## How it works
 
 ```mermaid
-flowchart LR
+---
+config:
+  flowchart:
+    rankSpacing: 28
+    nodeSpacing: 24
+---
+flowchart TD
     A[Pasted link] --> C[Save It!<br>finds the site]
     B[Share menu] --> C
     C --> D[yt-dlp<br>downloads the video]

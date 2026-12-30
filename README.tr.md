@@ -41,7 +41,13 @@ Profil ve oynatma listesi linkleri çalışmıyor. Canlı yayın da ancak bittik
 ## Nasıl çalışıyor
 
 ```mermaid
-flowchart LR
+---
+config:
+  flowchart:
+    rankSpacing: 28
+    nodeSpacing: 24
+---
+flowchart TD
     A[Yapıştırılan link] --> C[Save It!<br>siteyi tanır]
     B[Paylaş menüsü] --> C
     C --> D[yt-dlp<br>videoyu indirir]

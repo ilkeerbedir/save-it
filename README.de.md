@@ -41,7 +41,13 @@ Links zu Profilen und Playlists funktionieren nicht. Einen Livestream kann man e
 ## So funktioniert es
 
 ```mermaid
-flowchart LR
+---
+config:
+  flowchart:
+    rankSpacing: 28
+    nodeSpacing: 24
+---
+flowchart TD
     A[Eingefügter Link] --> C[Save It!<br>erkennt die Seite]
     B[Teilen-Menü] --> C
     C --> D[yt-dlp<br>lädt das Video]
