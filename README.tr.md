@@ -2,6 +2,10 @@
 
 [English](./README.md) · **Türkçe** · [Deutsch](./README.de.md)
 
+[![Son sürüm](https://img.shields.io/github/v/release/ilkeerbedir/save-it?label=s%C3%BCr%C3%BCm&color=e6121c)](https://github.com/ilkeerbedir/save-it/releases/latest) [![Lisans: GPLv3](https://img.shields.io/badge/lisans-GPLv3-4b4e55)](./LICENSE)
+
+![Save It! telefonda: Instagram sekmesinde inen bir video, YouTube ve Reddit sekmelerinde son indirilenler](./gorseller/kapak.png)
+
 Save It!'i YouTube, Instagram, X, TikTok ve Reddit'ten reklam izlemeden, istediğim kalitede video indirmek için geliştirdim.
 
 Instagram'dan direkt indirince filigran koyuyor, sitelerden indirince de milyon tane reklam izliyordum. En sonunda kendi uygulamamı geliştirmeye karar verdim. Reklam yok, kaliteyi kendim seçiyorum.
@@ -16,7 +20,36 @@ Linki kopyala, Instagram'ı kapat çık, indirme uygulamasına git, kim uğraşa
 - Her platformun indirilenleri kendi sekmesinde. Bir sekmede nokta varsa orada bir video iniyor ya da yeni inmiş demektir.
 - Dosyalar telefonun normal Downloads klasörüne gidiyor, uygulamada sadece listesi duruyor.
 
-Arayüz sadece Türkçe. Hangi sürümde ne değiştiği [SURUMLER.md](./SURUMLER.md) dosyasında.
+| İndirme | İndirilenler | Ayarlar |
+| :---: | :---: | :---: |
+| <img src="./gorseller/indirme.gif" width="260" alt="Link yapıştırılıyor, video iniyor ve listeye ekleniyor"> | <img src="./gorseller/indirilenler.png" width="260" alt="Bütün platformların indirilenleri tek listede, üstünde platform seçimi ve arama"> | <img src="./gorseller/paylasim.png" width="260" alt="Ayarlar penceresinin Paylaşım sekmesi: sormadan indirme, biçim ve kalite"> |
+
+Görüntüler uygulamanın kendi arayüzünden, listedeki videolar örnek. Arayüz sadece Türkçe. Hangi sürümde ne değiştiği [SURUMLER.md](./SURUMLER.md) dosyasında.
+
+## Hangi linkler çalışıyor
+
+| Platform | Tanıdığı linkler |
+| --- | --- |
+| YouTube | `youtube.com/watch`, `/shorts/`, `/live/`, `youtu.be` |
+| Instagram | `/p/`, `/reel/`, `/tv/`, `/share/` |
+| X | `x.com` ve `twitter.com` gönderileri (`/status/`) |
+| TikTok | `/@kullanıcı/video/`, `vm.tiktok.com`, `vt.tiktok.com` |
+| Reddit | `/r/.../comments/`, `/s/`, `redd.it`, `v.redd.it` |
+
+Profil ve oynatma listesi linkleri çalışmıyor. Canlı yayın da ancak bittikten sonra iniyor.
+
+## Nasıl çalışıyor
+
+```mermaid
+flowchart LR
+    A[Yapıştırılan link] --> C[Save It!<br>siteyi tanır]
+    B[Paylaş menüsü] --> C
+    C --> D[yt-dlp<br>videoyu indirir]
+    D --> E[ffmpeg<br>dosyayı hazırlar]
+    E --> F[Downloads klasörü]
+```
+
+Yüksek kalitede ses ve görüntü çoğu zaman ayrı dosyalar olarak geliyor, ffmpeg bunları birleştiriyor. MP3 seçilirse videodan sadece sesi alıyor.
 
 ## Android'e kurulum
 
@@ -31,6 +64,8 @@ iPhone uygulaması yok.
 ## Bilgisayarda çalıştırma
 
 Program bilgisayarda çalışır, tarayıcıdan kullanırsın. Python 3.10 ya da üstü gerekiyor.
+
+![Save It! bilgisayarda, tarayıcıda açık](./gorseller/bilgisayar.png)
 
 Windows'ta `video-indirici/baslat.bat` dosyasına çift tıkla. Paketleri kurar, her açılışta günceller ve aynı Wi-Fi'daki telefonların da bağlanmasına izin verir.
 
@@ -49,7 +84,8 @@ Sonra `http://localhost:8080` adresini aç.
 | `--tarayici firefox` | Hesap isteyen videolar için Firefox'taki oturumunu kullanır |
 | `--port 9000` | Başka bir port kullanır, normali 8080 |
 
-`--ag` ile açınca ekranda `?k=` ve bir anahtarla biten bir adres yazar. O adresi bilen herkes programı kullanabilir, o yüzden kimseye verme. Bağlantı şifreli değil, ortak Wi-Fi'da kullanma.
+> [!WARNING]
+> `--ag` ile açınca ekranda `?k=` ve bir anahtarla biten bir adres yazar. O adresi bilen herkes programı kullanabilir, o yüzden kimseye verme. Bağlantı şifreli değil, ortak Wi-Fi'da kullanma.
 
 ## Bilinen sınırlar
 
@@ -66,6 +102,7 @@ Sonra `http://localhost:8080` adresini aç.
 | `android/java/` | Android ekranı, Paylaş menüsü, arka planda indirme ve bildirimler |
 | `android/python/` | Telefonda çalışan kısım, yt-dlp güncelleyicisi ve tarayıcı gibi bağlanan katman |
 | `android/derle.sh` | APK'yı derleyen betik (Linux) |
+| `gorseller/` | README'deki ekran görüntüleri |
 
 ## APK derleme
 

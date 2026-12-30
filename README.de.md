@@ -2,6 +2,10 @@
 
 [English](./README.md) · [Türkçe](./README.tr.md) · **Deutsch**
 
+[![Neuestes Release](https://img.shields.io/github/v/release/ilkeerbedir/save-it?label=Release&color=e6121c)](https://github.com/ilkeerbedir/save-it/releases/latest) [![Lizenz: GPLv3](https://img.shields.io/badge/Lizenz-GPLv3-4b4e55)](./LICENSE)
+
+![Save It! auf dem Handy: ein laufender Download im Instagram-Tab, die letzten Downloads in den Tabs YouTube und Reddit](./gorseller/kapak.png)
+
 Ich habe Save It! entwickelt, um Videos von YouTube, Instagram, X, TikTok und Reddit ohne Werbung und in der gewünschten Qualität herunterzuladen.
 
 Wenn ich direkt in Instagram herunterlade, ist ein Wasserzeichen im Video, und auf Downloadseiten musste ich eine Million Werbevideos ansehen. Am Ende habe ich beschlossen, selbst eine App zu entwickeln. Sie hat keine Werbung und ich wähle die Qualität selbst.
@@ -16,7 +20,36 @@ Link kopieren, Instagram schließen, zur Download-App wechseln: Wer macht sich e
 - Zeigt die Downloads jeder Plattform in einem eigenen Tab. Ein Punkt am Tab bedeutet: Dort wird gerade ein Video geladen oder es ist ein neues da.
 - Speichert die Dateien im normalen Download-Ordner. In der App steht nur eine Liste.
 
-Die Oberfläche gibt es nur auf Türkisch. Die Änderungen in jeder Version stehen in [SURUMLER.md](./SURUMLER.md), auch auf Türkisch.
+| Download | Liste | Optionen |
+| :---: | :---: | :---: |
+| <img src="./gorseller/indirme.gif" width="260" alt="Ein Link wird eingefügt, das Video wird geladen und erscheint in der Liste"> | <img src="./gorseller/indirilenler.png" width="260" alt="Die Downloads aller Plattformen in einer Liste, darüber die Auswahl der Plattform und die Suche"> | <img src="./gorseller/paylasim.png" width="260" alt="Der Tab Paylaşım (Teilen) in den Einstellungen: ohne Nachfrage herunterladen, Format und Qualität"> |
+
+Die Bilder kommen aus der App selbst, die Videos in der Liste sind Beispiele. Die Oberfläche gibt es nur auf Türkisch. Die Änderungen in jeder Version stehen in [SURUMLER.md](./SURUMLER.md), auch auf Türkisch.
+
+## Unterstützte Links
+
+| Plattform | Links, die funktionieren |
+| --- | --- |
+| YouTube | `youtube.com/watch`, `/shorts/`, `/live/`, `youtu.be` |
+| Instagram | `/p/`, `/reel/`, `/tv/`, `/share/` |
+| X | Beiträge auf `x.com` und `twitter.com` (`/status/`) |
+| TikTok | `/@name/video/`, `vm.tiktok.com`, `vt.tiktok.com` |
+| Reddit | `/r/.../comments/`, `/s/`, `redd.it`, `v.redd.it` |
+
+Links zu Profilen und Playlists funktionieren nicht. Einen Livestream kann man erst herunterladen, wenn er zu Ende ist.
+
+## So funktioniert es
+
+```mermaid
+flowchart LR
+    A[Eingefügter Link] --> C[Save It!<br>erkennt die Seite]
+    B[Teilen-Menü] --> C
+    C --> D[yt-dlp<br>lädt das Video]
+    D --> E[ffmpeg<br>macht die Datei fertig]
+    E --> F[Download-Ordner]
+```
+
+Bei hoher Qualität kommen Ton und Bild meistens als zwei Dateien, und ffmpeg fügt sie zusammen. Wenn du MP3 wählst, nimmt es nur den Ton aus dem Video.
 
 ## Installation auf Android
 
@@ -31,6 +64,8 @@ Eine App für das iPhone gibt es nicht.
 ## Auf dem Computer benutzen
 
 Das Programm läuft auf dem Computer und du benutzt es im Browser. Du brauchst Python 3.10 oder neuer.
+
+![Save It! auf dem Computer, im Browser geöffnet](./gorseller/bilgisayar.png)
 
 Unter Windows machst du einen Doppelklick auf `video-indirici/baslat.bat`. Die Datei installiert die Pakete und aktualisiert sie bei jedem Start. Handys im gleichen WLAN können sich dann auch verbinden.
 
@@ -49,7 +84,8 @@ python video-indirici/video_indirici.py
 | `--tarayici firefox` | Benutzt deine Anmeldung aus Firefox für Videos, die ein Konto brauchen |
 | `--port 9000` | Benutzt einen anderen Port, normal ist 8080 |
 
-Mit `--ag` zeigt das Programm eine Adresse, die mit `?k=` und einem Schlüssel endet. Jeder mit dieser Adresse kann das Programm benutzen, also gib sie nicht weiter. Die Verbindung ist nicht verschlüsselt. Benutze sie nicht in einem öffentlichen WLAN.
+> [!WARNING]
+> Mit `--ag` zeigt das Programm eine Adresse, die mit `?k=` und einem Schlüssel endet. Jeder mit dieser Adresse kann das Programm benutzen, also gib sie nicht weiter. Die Verbindung ist nicht verschlüsselt. Benutze sie nicht in einem öffentlichen WLAN.
 
 ## Bekannte Grenzen
 
@@ -66,6 +102,7 @@ Mit `--ag` zeigt das Programm eine Adresse, die mit `?k=` und einem Schlüssel e
 | `android/java/` | Android-Bildschirm, Teilen-Menü, Downloads im Hintergrund und Benachrichtigungen |
 | `android/python/` | Der Teil auf dem Handy, das Update für yt-dlp und die Verbindung, die wie ein Browser aussieht |
 | `android/derle.sh` | Das Skript, das die APK baut (Linux) |
+| `gorseller/` | Die Screenshots in der README |
 
 ## APK bauen
 

@@ -2,6 +2,10 @@
 
 **English** · [Türkçe](./README.tr.md) · [Deutsch](./README.de.md)
 
+[![Latest release](https://img.shields.io/github/v/release/ilkeerbedir/save-it?label=release&color=e6121c)](https://github.com/ilkeerbedir/save-it/releases/latest) [![License: GPLv3](https://img.shields.io/badge/license-GPLv3-4b4e55)](./LICENSE)
+
+![Save It! on a phone: a video downloading in the Instagram tab, recent downloads in the YouTube and Reddit tabs](./gorseller/kapak.png)
+
 I built Save It! to download videos from YouTube, Instagram, X, TikTok and Reddit in the quality I want, without watching ads.
 
 Downloading straight from Instagram leaves a watermark, and on download sites I had to watch a million ads. In the end I decided to build my own app. It has no ads and I pick the quality myself.
@@ -16,7 +20,36 @@ Copy the link, close Instagram, go to the download app. Honestly, who's going to
 - Shows the downloads of each platform in its own tab. A dot on a tab means that a video is downloading there or has just arrived.
 - Saves the files to the normal Downloads folder. The app itself only keeps a list of them.
 
-The interface is only in Turkish. What changed in each version is in [SURUMLER.md](./SURUMLER.md), also in Turkish.
+| Download | List | Settings |
+| :---: | :---: | :---: |
+| <img src="./gorseller/indirme.gif" width="260" alt="A link is pasted, the video downloads and appears in the list"> | <img src="./gorseller/indirilenler.png" width="260" alt="The downloads of all platforms in one list, with platform tabs and a search field above it"> | <img src="./gorseller/paylasim.png" width="260" alt="The Paylaşım (Sharing) tab of the settings: download without asking, format and quality"> |
+
+The pictures are from the app itself, the videos in the list are samples. The interface is only in Turkish. What changed in each version is in [SURUMLER.md](./SURUMLER.md), also in Turkish.
+
+## Supported links
+
+| Platform | Links it accepts |
+| --- | --- |
+| YouTube | `youtube.com/watch`, `/shorts/`, `/live/`, `youtu.be` |
+| Instagram | `/p/`, `/reel/`, `/tv/`, `/share/` |
+| X | posts on `x.com` and `twitter.com` (`/status/`) |
+| TikTok | `/@user/video/`, `vm.tiktok.com`, `vt.tiktok.com` |
+| Reddit | `/r/.../comments/`, `/s/`, `redd.it`, `v.redd.it` |
+
+Links to profiles and playlists don't work. A live stream can only be downloaded after it has ended.
+
+## How it works
+
+```mermaid
+flowchart LR
+    A[Pasted link] --> C[Save It!<br>finds the site]
+    B[Share menu] --> C
+    C --> D[yt-dlp<br>downloads the video]
+    D --> E[ffmpeg<br>prepares the file]
+    E --> F[Downloads folder]
+```
+
+In high quality, the sound and the picture usually come as separate files, and ffmpeg puts them together. If you choose MP3, it only takes the sound from the video.
 
 ## Installation on Android
 
@@ -31,6 +64,8 @@ There is no iPhone app.
 ## Running it on a computer
 
 The program runs on the computer and you use it in the browser. You need Python 3.10 or newer.
+
+![Save It! on a computer, open in the browser](./gorseller/bilgisayar.png)
 
 On Windows, double-click `video-indirici/baslat.bat`. It installs the packages, updates them on every start and also lets phones on the same Wi-Fi connect.
 
@@ -49,7 +84,8 @@ Then open `http://localhost:8080`.
 | `--tarayici firefox` | Uses your login from Firefox for videos that need an account |
 | `--port 9000` | Uses another port, the default is 8080 |
 
-With `--ag`, the program prints an address that ends with `?k=` and a key. Anyone who has this address can use the program, so don't share it. The connection isn't encrypted. Don't use it on public Wi-Fi.
+> [!WARNING]
+> With `--ag`, the program prints an address that ends with `?k=` and a key. Anyone who has this address can use the program, so don't share it. The connection isn't encrypted. Don't use it on public Wi-Fi.
 
 ## Known limits
 
@@ -66,6 +102,7 @@ With `--ag`, the program prints an address that ends with `?k=` and a key. Anyon
 | `android/java/` | The Android screen, the Share menu, background downloads and notifications |
 | `android/python/` | The part that runs on the phone, the yt-dlp updater and the browser-like connection |
 | `android/derle.sh` | The script that builds the APK (Linux) |
+| `gorseller/` | The screenshots in the README |
 
 ## Building the APK
 
