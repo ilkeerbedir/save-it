@@ -23,16 +23,16 @@ Link kopieren, Instagram schließen, zur Download-App wechseln: Wer macht sich e
 
 <table>
 <tr>
-<td width="50%" align="center" valign="top"><b>Teilen-Menü</b><br><br><img src="./gorseller/de/paylas.gif" width="300" alt="In einer Video-App wird auf Teilen getippt und Save It! gewählt, danach läuft schon das nächste Video, während das erste geladen wird"><br>Wenn du unter „Teilen“ Save It! wählst, wird das Video im Hintergrund geladen und die App geht nicht auf. Diese Animation ist nur ein Beispiel, das Menü sieht auf jedem Handy anders aus.</td>
-<td width="50%" align="center" valign="top"><b>Link einfügen</b><br><br><img src="./gorseller/de/indirme.gif" width="300" alt="Ein Link wird eingefügt, das Video wird geladen und erscheint in der Liste"><br>Du fügst den Link ein und tippst auf den Download-Knopf. Danach steht das Video in der Liste von diesem Tab.</td>
+<td width="50%" align="center" valign="top"><b>Teilen-Menü</b><br><br><img src="./gorseller/de/paylas.gif" width="100%" alt="In einer Video-App wird auf Teilen getippt und Save It! gewählt, danach läuft schon das nächste Video, während das erste geladen wird"><br>Wenn du unter „Teilen“ Save It! wählst, wird das Video im Hintergrund geladen und die App geht nicht auf. Diese Animation ist nur ein Beispiel, das Menü sieht auf jedem Handy anders aus.</td>
+<td width="50%" align="center" valign="top"><b>Link einfügen</b><br><br><img src="./gorseller/de/indirme.gif" width="100%" alt="Ein Link wird eingefügt, das Video wird geladen und erscheint in der Liste"><br>Du fügst den Link ein und tippst auf den Download-Knopf. Danach steht das Video in der Liste von diesem Tab.</td>
 </tr>
 <tr>
-<td width="50%" align="center" valign="top"><b>Der richtige Tab</b><br><br><img src="./gorseller/de/sekme.gif" width="300" alt="Im YouTube-Tab wird ein TikTok-Link eingefügt, die App wechselt zum TikTok-Tab, und ein Punkt am Tab zeigt den laufenden Download"><br>Wenn der Link zu einer anderen Plattform gehört, wechselt die App zu diesem Tab. Der Punkt am Tab zeigt, dass dort ein Video geladen wird.</td>
-<td width="50%" align="center" valign="top"><b>Nur der Ton</b><br><br><img src="./gorseller/de/mp3.gif" width="300" alt="MP3 und 320 kbps werden gewählt, dann wird der Ton eines Videos geladen"><br>Beim Format MP3 wählst du die Tonqualität und nicht die Videoqualität.</td>
+<td width="50%" align="center" valign="top"><b>Der richtige Tab</b><br><br><img src="./gorseller/de/sekme.gif" width="100%" alt="Im YouTube-Tab wird ein TikTok-Link eingefügt, die App wechselt zum TikTok-Tab, und ein Punkt am Tab zeigt den laufenden Download"><br>Wenn der Link zu einer anderen Plattform gehört, wechselt die App zu diesem Tab. Der Punkt am Tab zeigt, dass dort ein Video geladen wird.</td>
+<td width="50%" align="center" valign="top"><b>Nur der Ton</b><br><br><img src="./gorseller/de/mp3.gif" width="100%" alt="MP3 und 320 kbps werden gewählt, dann wird der Ton eines Videos geladen"><br>Beim Format MP3 wählst du die Tonqualität und nicht die Videoqualität.</td>
 </tr>
 <tr>
-<td width="50%" align="center" valign="top"><b>Suche</b><br><br><img src="./gorseller/de/arama.gif" width="300" alt="In allen Downloads wird nach dem Wort See gesucht, danach werden nur die Downloads von Reddit gezeigt"><br>Du kannst die Downloads aller Plattformen zusammen sehen, nach dem Titel suchen oder nur eine Plattform anzeigen.</td>
-<td width="50%" align="center" valign="top"><b>Einstellungen</b><br><br><img src="./gorseller/de/ayarlar.gif" width="300" alt="Im Tab Teilen der Einstellungen werden Qualität und Format geändert, Ohne Nachfrage laden wird aus- und wieder eingeschaltet"><br>Format und Qualität für Videos aus dem Teilen-Menü. Wenn „Ohne Nachfrage laden“ aus ist, geht die App auf und du wählst das Format dort.</td>
+<td width="50%" align="center" valign="top"><b>Suche</b><br><br><img src="./gorseller/de/arama.gif" width="100%" alt="In allen Downloads wird nach dem Wort See gesucht, danach werden nur die Downloads von Reddit gezeigt"><br>Du kannst die Downloads aller Plattformen zusammen sehen, nach dem Titel suchen oder nur eine Plattform anzeigen.</td>
+<td width="50%" align="center" valign="top"><b>Einstellungen</b><br><br><img src="./gorseller/de/ayarlar.gif" width="100%" alt="Im Tab Teilen der Einstellungen werden Qualität und Format geändert, Ohne Nachfrage laden wird aus- und wieder eingeschaltet"><br>Format und Qualität für Videos aus dem Teilen-Menü. Wenn „Ohne Nachfrage laden“ aus ist, geht die App auf und du wählst das Format dort.</td>
 </tr>
 </table>
 

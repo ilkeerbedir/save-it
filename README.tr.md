@@ -23,16 +23,16 @@ Linki kopyala, Instagram'ı kapat çık, indirme uygulamasına git, kim uğraşa
 
 <table>
 <tr>
-<td width="50%" align="center" valign="top"><b>Paylaş menüsü</b><br><br><img src="./gorseller/tr/paylas.gif" width="300" alt="Bir video uygulamasında Paylaş'a basılıyor, menüden Save It! seçiliyor ve video arkada inerken sıradaki videoya geçiliyor"><br>Paylaş'tan Save It!'i seçince video arkada iniyor, uygulama açılmıyor. Bu animasyon temsili, menü telefondan telefona değişiyor.</td>
-<td width="50%" align="center" valign="top"><b>Link yapıştırma</b><br><br><img src="./gorseller/tr/indirme.gif" width="300" alt="Link yapıştırılıyor, video iniyor ve listeye ekleniyor"><br>Linki yapıştırıp indirme düğmesine basınca video iniyor ve o sekmenin listesine ekleniyor.</td>
+<td width="50%" align="center" valign="top"><b>Paylaş menüsü</b><br><br><img src="./gorseller/tr/paylas.gif" width="100%" alt="Bir video uygulamasında Paylaş'a basılıyor, menüden Save It! seçiliyor ve video arkada inerken sıradaki videoya geçiliyor"><br>Paylaş'tan Save It!'i seçince video arkada iniyor, uygulama açılmıyor. Bu animasyon temsili, menü telefondan telefona değişiyor.</td>
+<td width="50%" align="center" valign="top"><b>Link yapıştırma</b><br><br><img src="./gorseller/tr/indirme.gif" width="100%" alt="Link yapıştırılıyor, video iniyor ve listeye ekleniyor"><br>Linki yapıştırıp indirme düğmesine basınca video iniyor ve o sekmenin listesine ekleniyor.</td>
 </tr>
 <tr>
-<td width="50%" align="center" valign="top"><b>Doğru sekme</b><br><br><img src="./gorseller/tr/sekme.gif" width="300" alt="YouTube sekmesine TikTok linki yapıştırılıyor, uygulama TikTok sekmesine geçiyor ve inen video sekmede nokta olarak görünüyor"><br>Yapıştırılan link başka bir platformunsa uygulama o platformun sekmesine geçiyor. Sekmedeki nokta orada bir video indiğini gösteriyor.</td>
-<td width="50%" align="center" valign="top"><b>Sadece ses</b><br><br><img src="./gorseller/tr/mp3.gif" width="300" alt="Biçim MP3, kalite 320 kbps seçiliyor ve videonun sesi iniyor"><br>Biçim MP3 olunca video kalitesi yerine ses kalitesi seçiliyor.</td>
+<td width="50%" align="center" valign="top"><b>Doğru sekme</b><br><br><img src="./gorseller/tr/sekme.gif" width="100%" alt="YouTube sekmesine TikTok linki yapıştırılıyor, uygulama TikTok sekmesine geçiyor ve inen video sekmede nokta olarak görünüyor"><br>Yapıştırılan link başka bir platformunsa uygulama o platformun sekmesine geçiyor. Sekmedeki nokta orada bir video indiğini gösteriyor.</td>
+<td width="50%" align="center" valign="top"><b>Sadece ses</b><br><br><img src="./gorseller/tr/mp3.gif" width="100%" alt="Biçim MP3, kalite 320 kbps seçiliyor ve videonun sesi iniyor"><br>Biçim MP3 olunca video kalitesi yerine ses kalitesi seçiliyor.</td>
 </tr>
 <tr>
-<td width="50%" align="center" valign="top"><b>Arama</b><br><br><img src="./gorseller/tr/arama.gif" width="300" alt="Bütün indirilenlerde göl kelimesi aranıyor, sonra sadece Reddit'ten inenler gösteriliyor"><br>Bütün platformların indirilenleri bir arada görülebiliyor. Başlığa göre aranıyor, platforma göre ayrılıyor.</td>
-<td width="50%" align="center" valign="top"><b>Ayarlar</b><br><br><img src="./gorseller/tr/ayarlar.gif" width="300" alt="Ayarlar'ın Paylaşım sekmesinde kalite ve biçim değiştiriliyor, Sormadan indir kapatılıp açılıyor"><br>Paylaş menüsünden inecek videoların biçimi ve kalitesi. "Sormadan indir" kapalıysa uygulama açılıyor, biçimi orada seçiyorsun.</td>
+<td width="50%" align="center" valign="top"><b>Arama</b><br><br><img src="./gorseller/tr/arama.gif" width="100%" alt="Bütün indirilenlerde göl kelimesi aranıyor, sonra sadece Reddit'ten inenler gösteriliyor"><br>Bütün platformların indirilenleri bir arada görülebiliyor. Başlığa göre aranıyor, platforma göre ayrılıyor.</td>
+<td width="50%" align="center" valign="top"><b>Ayarlar</b><br><br><img src="./gorseller/tr/ayarlar.gif" width="100%" alt="Ayarlar'ın Paylaşım sekmesinde kalite ve biçim değiştiriliyor, Sormadan indir kapatılıp açılıyor"><br>Paylaş menüsünden inecek videoların biçimi ve kalitesi. "Sormadan indir" kapalıysa uygulama açılıyor, biçimi orada seçiyorsun.</td>
 </tr>
 </table>
 

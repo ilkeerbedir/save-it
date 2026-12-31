@@ -23,16 +23,16 @@ Copy the link, close Instagram, go to the download app. Honestly, who's going to
 
 <table>
 <tr>
-<td width="50%" align="center" valign="top"><b>Share menu</b><br><br><img src="./gorseller/en/paylas.gif" width="300" alt="Share is tapped in a video app, Save It! is chosen from the menu, and the next video is already playing while the first one downloads"><br>If you choose Save It! under Share, the video downloads in the background and the app doesn't open. This animation is only an illustration, the menu looks different on every phone.</td>
-<td width="50%" align="center" valign="top"><b>Pasting a link</b><br><br><img src="./gorseller/en/indirme.gif" width="300" alt="A link is pasted, the video downloads and appears in the list"><br>You paste the link and tap the download button. The video then appears in the list of that tab.</td>
+<td width="50%" align="center" valign="top"><b>Share menu</b><br><br><img src="./gorseller/en/paylas.gif" width="100%" alt="Share is tapped in a video app, Save It! is chosen from the menu, and the next video is already playing while the first one downloads"><br>If you choose Save It! under Share, the video downloads in the background and the app doesn't open. This animation is only an illustration, the menu looks different on every phone.</td>
+<td width="50%" align="center" valign="top"><b>Pasting a link</b><br><br><img src="./gorseller/en/indirme.gif" width="100%" alt="A link is pasted, the video downloads and appears in the list"><br>You paste the link and tap the download button. The video then appears in the list of that tab.</td>
 </tr>
 <tr>
-<td width="50%" align="center" valign="top"><b>The right tab</b><br><br><img src="./gorseller/en/sekme.gif" width="300" alt="A TikTok link is pasted in the YouTube tab, the app switches to the TikTok tab, and a dot on the tab shows the running download"><br>If the link belongs to another platform, the app switches to the tab of that platform. The dot on a tab shows that a video is downloading there.</td>
-<td width="50%" align="center" valign="top"><b>Only the sound</b><br><br><img src="./gorseller/en/mp3.gif" width="300" alt="MP3 and 320 kbps are selected, and the sound of a video is downloaded"><br>With MP3 as the format, you choose the sound quality instead of the video quality.</td>
+<td width="50%" align="center" valign="top"><b>The right tab</b><br><br><img src="./gorseller/en/sekme.gif" width="100%" alt="A TikTok link is pasted in the YouTube tab, the app switches to the TikTok tab, and a dot on the tab shows the running download"><br>If the link belongs to another platform, the app switches to the tab of that platform. The dot on a tab shows that a video is downloading there.</td>
+<td width="50%" align="center" valign="top"><b>Only the sound</b><br><br><img src="./gorseller/en/mp3.gif" width="100%" alt="MP3 and 320 kbps are selected, and the sound of a video is downloaded"><br>With MP3 as the format, you choose the sound quality instead of the video quality.</td>
 </tr>
 <tr>
-<td width="50%" align="center" valign="top"><b>Search</b><br><br><img src="./gorseller/en/arama.gif" width="300" alt="The word lake is searched in all downloads, then only the downloads from Reddit are shown"><br>You can see the downloads of all platforms together, search them by title or show only one platform.</td>
-<td width="50%" align="center" valign="top"><b>Settings</b><br><br><img src="./gorseller/en/ayarlar.gif" width="300" alt="In the Sharing tab of the settings, the quality and the format are changed, and Download without asking is turned off and on"><br>The format and quality for videos from the Share menu. If "Download without asking" is off, the app opens and you choose the format there.</td>
+<td width="50%" align="center" valign="top"><b>Search</b><br><br><img src="./gorseller/en/arama.gif" width="100%" alt="The word lake is searched in all downloads, then only the downloads from Reddit are shown"><br>You can see the downloads of all platforms together, search them by title or show only one platform.</td>
+<td width="50%" align="center" valign="top"><b>Settings</b><br><br><img src="./gorseller/en/ayarlar.gif" width="100%" alt="In the Sharing tab of the settings, the quality and the format are changed, and Download without asking is turned off and on"><br>The format and quality for videos from the Share menu. If "Download without asking" is off, the app opens and you choose the format there.</td>
 </tr>
 </table>
 
