@@ -66,7 +66,7 @@ final class ArkaIndirici implements Runnable {
     private final boolean ekrandan;   // uygulama ekranında başlatıldı
     private String id;                // motordaki kimliği; motora henüz verilmediyse boş
     private String anahtar;           // kimliğin geçerli olduğu motor; motor yenilenince kimlik de geçersizdir
-    private String baslik = "Video aranıyor";
+    private String baslik = Dil.yazi(R.string.araniyor);
 
     private ArkaIndirici(Context c, JSONObject is, String id, String anahtar) {
         this.c = c;
@@ -245,7 +245,7 @@ final class ArkaIndirici implements Runnable {
 
     private void bildirimiYenile(int yuzde) {
         int kac = SURENLER.size();
-        IndirmeServisi.ilerleme(c, kac > 1 ? kac + " video iniyor" : "Save It! indiriyor", baslik, kac > 1 ? -1 : yuzde);
+        IndirmeServisi.ilerleme(c, kac > 1 ? Dil.yazi(R.string.cok_video, kac) : Dil.yazi(R.string.indiriyor), baslik, kac > 1 ? -1 : yuzde);
     }
 
     // ------------------------------------------------------------ indirme (kendi iş parçacığı)
@@ -271,7 +271,7 @@ final class ArkaIndirici implements Runnable {
             }
         } catch (Exception e) {
             android.util.Log.e("Indirici", "inmedi", e);
-            IndirmeServisi.olmadi(c, "Bir sorun çıktı. Yeniden denemek için dokun.", is.optString("link"), false);
+            IndirmeServisi.olmadi(c, Dil.yazi(R.string.sorun), is.optString("link"), false);
         } finally {
             AnaEkran.sayfayiYenile();
             bitir();
@@ -288,7 +288,7 @@ final class ArkaIndirici implements Runnable {
         }
         String kalite = biten.optString("kalite");
         IndirmeServisi.bitti(c, biten.optString("baslik", "Video"),
-                biten.getString("bicim") + (kalite.isEmpty() ? "" : ", " + kalite) + ", Downloads klasöründe",
+                Dil.yazi(R.string.nerede, biten.getString("bicim") + (kalite.isEmpty() ? "" : ", " + kalite)),
                 ilk, Kaydedici.tur(dosyalar.getString(0)));
     }
 
@@ -303,7 +303,7 @@ final class ArkaIndirici implements Runnable {
                 }
                 if (deneme == 1) {
                     sor("DELETE", "/api/is/" + id, null);
-                    throw new Olmadi("Dosya kaydedilemedi. Telefonda boş yer olduğundan emin ol.");
+                    throw new Olmadi(Dil.yazi(R.string.dosya_kaydedilemedi));
                 }
                 bekle(1500);
             }
@@ -320,7 +320,7 @@ final class ArkaIndirici implements Runnable {
         if (id == null) {
             JSONObject yanit = new JSONObject(sor("POST", "/api/indir", is.toString()));
             if (!yanit.has("id")) {
-                throw new Olmadi(yanit.optString("hata", "İndirme başlamadı."));
+                throw new Olmadi(yanit.optString("hata", Dil.yazi(R.string.baslamadi)));
             }
             id = yanit.getString("id");
         }
@@ -340,9 +340,9 @@ final class ArkaIndirici implements Runnable {
                 if (!ekrandan) {   // ekrandaki kart kalsın, "Tekrar dene" ve "Giriş yap" orada
                     sor("DELETE", "/api/is/" + id, null);
                 }
-                throw new Olmadi(hal.optString("hata", "İndirilemedi."));
+                throw new Olmadi(hal.optString("hata", Dil.yazi(R.string.indirilemedi)));
             }
-            ilerle(hal.isNull("baslik") ? "Video aranıyor" : hal.getString("baslik"), hal.optInt("yuzde"));
+            ilerle(hal.isNull("baslik") ? Dil.yazi(R.string.araniyor) : hal.getString("baslik"), hal.optInt("yuzde"));
             bekle(500);
         }
     }

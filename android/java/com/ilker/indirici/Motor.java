@@ -71,7 +71,7 @@ final class Motor {
                 try {
                     calistir(uygulama, no);
                 } catch (Exception e) {
-                    bitti(no, "Motor açılamadı: " + e);
+                    bitti(no, Dil.yazi(R.string.motor_acilamadi, e));
                 }
             }
         }.start();
@@ -151,7 +151,7 @@ final class Motor {
                 }
             }
         }
-        bitti(no, "Motor durdu (kod " + p.waitFor() + ").");
+        bitti(no, Dil.yazi(R.string.motor_durdu, p.waitFor()));
     }
 
     private void bitti(int no, String neden) {

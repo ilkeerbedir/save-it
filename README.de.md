@@ -4,7 +4,7 @@
 
 [![Neuestes Release](https://img.shields.io/github/v/release/ilkeerbedir/save-it?label=Release&color=e6121c)](https://github.com/ilkeerbedir/save-it/releases/latest) [![Lizenz: GPLv3](https://img.shields.io/badge/Lizenz-GPLv3-4b4e55)](./LICENSE)
 
-![Save It! auf dem Handy: ein laufender Download im Instagram-Tab, die letzten Downloads in den Tabs YouTube und Reddit](./gorseller/kapak.png)
+![Save It! auf dem Handy: ein laufender Download im Instagram-Tab, die letzten Downloads in den Tabs YouTube und Reddit](./gorseller/de/kapak.png)
 
 Ich habe Save It! entwickelt, um Videos von YouTube, Instagram, X, TikTok und Reddit ohne Werbung und in der gewünschten Qualität herunterzuladen.
 
@@ -15,27 +15,28 @@ Link kopieren, Instagram schließen, zur Download-App wechseln: Wer macht sich e
 ## Funktionen
 
 - Speichert Videos als MP4 (bis 4K) oder WebM, oder nur den Ton als MP3. Wenn es kein WebM gibt, wird das Video als MP4 gespeichert.
-- Lädt Videos über das Teilen-Menü herunter, ohne die App zu öffnen. Format und Qualität dafür findest du in den Einstellungen unter „Paylaşım“ (Teilen).
+- Lädt Videos über das Teilen-Menü herunter, ohne die App zu öffnen. Format und Qualität dafür findest du in den Einstellungen unter „Teilen“.
 - Lädt weiter, wenn der Bildschirm aus ist oder eine andere App offen ist. Wenn Android die App beendet, startet der Download neu, sobald du die App öffnest oder ein Video teilst.
 - Zeigt die Downloads jeder Plattform in einem eigenen Tab. Ein Punkt am Tab bedeutet: Dort wird gerade ein Video geladen oder es ist ein neues da.
 - Speichert die Dateien im normalen Download-Ordner. In der App steht nur eine Liste.
+- Die Oberfläche gibt es auf Deutsch, Englisch und Türkisch. Sie startet in der Sprache vom Handy oder vom Browser, und du kannst sie in den Einstellungen ändern.
 
 <table>
 <tr>
-<td width="50%" align="center" valign="top"><b>Teilen-Menü</b><br><br><img src="./gorseller/paylas.gif" width="300" alt="In einer Video-App wird auf Teilen getippt und Save It! gewählt, danach läuft schon das nächste Video, während das erste geladen wird"><br>Wenn du unter „Teilen“ Save It! wählst, wird das Video im Hintergrund geladen und die App geht nicht auf. Diese Animation ist nur ein Beispiel, das Menü sieht auf jedem Handy anders aus.</td>
-<td width="50%" align="center" valign="top"><b>Link einfügen</b><br><br><img src="./gorseller/indirme.gif" width="300" alt="Ein Link wird eingefügt, das Video wird geladen und erscheint in der Liste"><br>Du fügst den Link ein und tippst auf den Download-Knopf. Danach steht das Video in der Liste von diesem Tab.</td>
+<td width="50%" align="center" valign="top"><b>Teilen-Menü</b><br><br><img src="./gorseller/de/paylas.gif" width="300" alt="In einer Video-App wird auf Teilen getippt und Save It! gewählt, danach läuft schon das nächste Video, während das erste geladen wird"><br>Wenn du unter „Teilen“ Save It! wählst, wird das Video im Hintergrund geladen und die App geht nicht auf. Diese Animation ist nur ein Beispiel, das Menü sieht auf jedem Handy anders aus.</td>
+<td width="50%" align="center" valign="top"><b>Link einfügen</b><br><br><img src="./gorseller/de/indirme.gif" width="300" alt="Ein Link wird eingefügt, das Video wird geladen und erscheint in der Liste"><br>Du fügst den Link ein und tippst auf den Download-Knopf. Danach steht das Video in der Liste von diesem Tab.</td>
 </tr>
 <tr>
-<td width="50%" align="center" valign="top"><b>Der richtige Tab</b><br><br><img src="./gorseller/sekme.gif" width="300" alt="Im YouTube-Tab wird ein TikTok-Link eingefügt, die App wechselt zum TikTok-Tab, und ein Punkt am Tab zeigt den laufenden Download"><br>Wenn der Link zu einer anderen Plattform gehört, wechselt die App zu diesem Tab. Der Punkt am Tab zeigt, dass dort ein Video geladen wird.</td>
-<td width="50%" align="center" valign="top"><b>Nur der Ton</b><br><br><img src="./gorseller/mp3.gif" width="300" alt="MP3 und 320 kbps werden gewählt, dann wird der Ton eines Videos geladen"><br>Beim Format MP3 wählst du die Tonqualität und nicht die Videoqualität.</td>
+<td width="50%" align="center" valign="top"><b>Der richtige Tab</b><br><br><img src="./gorseller/de/sekme.gif" width="300" alt="Im YouTube-Tab wird ein TikTok-Link eingefügt, die App wechselt zum TikTok-Tab, und ein Punkt am Tab zeigt den laufenden Download"><br>Wenn der Link zu einer anderen Plattform gehört, wechselt die App zu diesem Tab. Der Punkt am Tab zeigt, dass dort ein Video geladen wird.</td>
+<td width="50%" align="center" valign="top"><b>Nur der Ton</b><br><br><img src="./gorseller/de/mp3.gif" width="300" alt="MP3 und 320 kbps werden gewählt, dann wird der Ton eines Videos geladen"><br>Beim Format MP3 wählst du die Tonqualität und nicht die Videoqualität.</td>
 </tr>
 <tr>
-<td width="50%" align="center" valign="top"><b>Suche</b><br><br><img src="./gorseller/arama.gif" width="300" alt="In allen Downloads wird nach dem Wort göl (See) gesucht, danach werden nur die Downloads von Reddit gezeigt"><br>Du kannst die Downloads aller Plattformen zusammen sehen, nach dem Titel suchen oder nur eine Plattform anzeigen.</td>
-<td width="50%" align="center" valign="top"><b>Einstellungen</b><br><br><img src="./gorseller/ayarlar.gif" width="300" alt="Im Tab Paylaşım (Teilen) der Einstellungen werden Qualität und Format geändert, Sormadan indir (Ohne Nachfrage laden) wird aus- und wieder eingeschaltet"><br>Format und Qualität für Videos aus dem Teilen-Menü. Wenn „Sormadan indir“ (Ohne Nachfrage laden) aus ist, geht die App auf und du wählst das Format dort.</td>
+<td width="50%" align="center" valign="top"><b>Suche</b><br><br><img src="./gorseller/de/arama.gif" width="300" alt="In allen Downloads wird nach dem Wort See gesucht, danach werden nur die Downloads von Reddit gezeigt"><br>Du kannst die Downloads aller Plattformen zusammen sehen, nach dem Titel suchen oder nur eine Plattform anzeigen.</td>
+<td width="50%" align="center" valign="top"><b>Einstellungen</b><br><br><img src="./gorseller/de/ayarlar.gif" width="300" alt="Im Tab Teilen der Einstellungen werden Qualität und Format geändert, Ohne Nachfrage laden wird aus- und wieder eingeschaltet"><br>Format und Qualität für Videos aus dem Teilen-Menü. Wenn „Ohne Nachfrage laden“ aus ist, geht die App auf und du wählst das Format dort.</td>
 </tr>
 </table>
 
-Außer beim Teilen-Menü kommen die Bilder aus der App selbst. Die Videos darin sind Beispiele. Die Oberfläche gibt es nur auf Türkisch. Die Änderungen in jeder Version stehen in [SURUMLER.md](./SURUMLER.md), auch auf Türkisch.
+Außer beim Teilen-Menü kommen die Bilder aus der App selbst. Die Videos darin sind Beispiele. Die Änderungen in jeder Version stehen in [SURUMLER.md](./SURUMLER.md), auf Türkisch.
 
 ## Unterstützte Links
 
@@ -82,7 +83,7 @@ Eine App für das iPhone gibt es nicht.
 
 Das Programm läuft auf dem Computer und du benutzt es im Browser. Du brauchst Python 3.10 oder neuer.
 
-![Save It! auf dem Computer, im Browser geöffnet: 4K wird gewählt und zwei Videos werden gleichzeitig geladen](./gorseller/bilgisayar.gif)
+![Save It! auf dem Computer, im Browser geöffnet: 4K wird gewählt und zwei Videos werden gleichzeitig geladen](./gorseller/de/bilgisayar.gif)
 
 Unter Windows machst du einen Doppelklick auf `video-indirici/baslat.bat`. Die Datei installiert die Pakete und aktualisiert sie bei jedem Start. Handys im gleichen WLAN können sich dann auch verbinden.
 
@@ -106,12 +107,12 @@ python video-indirici/video_indirici.py
 
 ## Bekannte Grenzen
 
-- Manche Videos sieht man nur mit einem Konto. Auf Android erscheint dann für Instagram, X, TikTok und Reddit der Knopf „Giriş yap“ (Anmelden). Auf dem Computer brauchst du `--tarayici`.
+- Manche Videos sieht man nur mit einem Konto. Auf Android erscheint dann für Instagram, X, TikTok und Reddit der Knopf „Anmelden“. Auf dem Computer brauchst du `--tarayici`.
 - Wenn eine der Seiten etwas ändert, können Downloads von dort nicht funktionieren, bis es ein Update für yt-dlp gibt. Die Android-App sucht selbst nach einer neuen Version.
 
 So sieht es auf dem Handy aus, wenn ein Video ein Konto braucht. Nach der Anmeldung startet der Download von selbst neu. Die Anmeldeseite dazwischen ist in der Animation nicht zu sehen.
 
-<img src="./gorseller/giris.gif" width="300" alt="Ein Video auf X braucht ein Konto, der Knopf Giriş yap (Anmelden) wird gedrückt und der Download startet neu">
+<img src="./gorseller/de/giris.gif" width="300" alt="Ein Video auf X braucht ein Konto, der Knopf Anmelden wird gedrückt und der Download startet neu">
 
 ## Ordner
 
@@ -120,6 +121,7 @@ So sieht es auf dem Handy aus, wenn ein Video ein Konto braucht. Nach der Anmeld
 | `video-indirici/video_indirici.py` | Das Python-Programm: erkennt den Link, lädt das Video herunter und speichert die Liste |
 | `video-indirici/arayuz/` | Die Oberfläche (HTML, CSS, JavaScript), Schriften und Logo |
 | `video-indirici/arayuz/tasarim.js` | Farben, Tabs, Texte und Tab-Logos |
+| `video-indirici/arayuz/diller.js` | Die englischen und deutschen Übersetzungen |
 | `android/java/` | Android-Bildschirm, Teilen-Menü, Downloads im Hintergrund und Benachrichtigungen |
 | `android/python/` | Der Teil auf dem Handy, das Update für yt-dlp und die Verbindung, die wie ein Browser aussieht |
 | `android/derle.sh` | Das Skript, das die APK baut (Linux) |

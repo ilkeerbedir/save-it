@@ -2,6 +2,21 @@
 
 Save It! Android uygulamasının sürüm notları. APK dosyaları [Releases](https://github.com/ilkeerbedir/save-it/releases) sayfasındadır.
 
+## 2.10
+
+**Yenilikler**
+
+- Arayüz artık İngilizce ve Almanca da kullanılabiliyor. Uygulama telefonun diliyle açılıyor, dil Ayarlar'dan değiştirilebiliyor.
+- Hata yazıları ve bildirimler de aynı dilde çıkıyor.
+
+**Değişenler**
+
+- Telefonun dili Türkçe, İngilizce ya da Almanca değilse uygulama İngilizce açılıyor.
+
+**Düzeltilenler**
+
+- Biçim ve kalite pencerelerinde seçili satırın tik işareti çok küçük çıkıyordu, artık normal boyda.
+
 ## 2.9.1
 
 **Yenilikler**

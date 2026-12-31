@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="ilk_acilis">Der erste Start kann etwas länger dauern</string>
+    <string name="yeniden_dene">Erneut versuchen</string>
+    <string name="giris_anlat">Melde dich an und tippe dann auf „Fertig“</string>
+    <string name="giris_yaptim">Fertig</string>
+    <string name="giris_yok">Du bist anscheinend noch nicht angemeldet</string>
+    <string name="giris_kaydedilemedi">Die Anmeldung wurde nicht gespeichert, versuche es noch einmal</string>
+    <string name="link_yok">Hier ist kein Link</string>
+    <string name="indiriyor">Save It! lädt herunter</string>
+    <string name="zaten_iniyor">Dieses Video wird schon geladen</string>
+    <string name="kanal_suren">Laufende Downloads</string>
+    <string name="kanal_biten">Fertige Downloads</string>
+    <string name="kaydedildi">Im Download-Ordner gespeichert</string>
+    <string name="inmedi">Video nicht geladen</string>
+    <string name="hazirlaniyor">Wird vorbereitet</string>
+    <string name="araniyor">Video wird gesucht</string>
+    <string name="cok_video">%1$d Videos werden geladen</string>
+    <string name="sorun">Etwas ist schiefgelaufen. Tippe, um es noch einmal zu versuchen.</string>
+    <string name="nerede">%1$s, im Download-Ordner</string>
+    <string name="dosya_kaydedilemedi">Die Datei konnte nicht gespeichert werden. Prüfe, ob auf dem Handy noch Platz ist.</string>
+    <string name="baslamadi">Der Download hat nicht angefangen.</string>
+    <string name="indirilemedi">Der Download hat nicht geklappt.</string>
+    <string name="motor_acilamadi">Der Motor konnte nicht starten: %1$s</string>
+    <string name="motor_durdu">Der Motor wurde beendet (Code %1$d).</string>
+</resources>

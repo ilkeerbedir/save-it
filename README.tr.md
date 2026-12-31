@@ -4,7 +4,7 @@
 
 [![Son sürüm](https://img.shields.io/github/v/release/ilkeerbedir/save-it?label=s%C3%BCr%C3%BCm&color=e6121c)](https://github.com/ilkeerbedir/save-it/releases/latest) [![Lisans: GPLv3](https://img.shields.io/badge/lisans-GPLv3-4b4e55)](./LICENSE)
 
-![Save It! telefonda: Instagram sekmesinde inen bir video, YouTube ve Reddit sekmelerinde son indirilenler](./gorseller/kapak.png)
+![Save It! telefonda: Instagram sekmesinde inen bir video, YouTube ve Reddit sekmelerinde son indirilenler](./gorseller/tr/kapak.png)
 
 Save It!'i YouTube, Instagram, X, TikTok ve Reddit'ten reklam izlemeden, istediğim kalitede video indirmek için geliştirdim.
 
@@ -19,23 +19,24 @@ Linki kopyala, Instagram'ı kapat çık, indirme uygulamasına git, kim uğraşa
 - Ekran kapansa da başka uygulamaya geçsen de indirme sürüyor. Android uygulamayı kapatırsa indirme, uygulamayı bir daha açtığında ya da yeni bir video paylaştığında baştan başlıyor.
 - Her platformun indirilenleri kendi sekmesinde. Bir sekmede nokta varsa orada bir video iniyor ya da yeni inmiş demektir.
 - Dosyalar telefonun normal Downloads klasörüne gidiyor, uygulamada sadece listesi duruyor.
+- Arayüz Türkçe, İngilizce ve Almanca. Telefonun ya da tarayıcının diliyle açılıyor, Ayarlar'dan değiştirilebiliyor.
 
 <table>
 <tr>
-<td width="50%" align="center" valign="top"><b>Paylaş menüsü</b><br><br><img src="./gorseller/paylas.gif" width="300" alt="Bir video uygulamasında Paylaş'a basılıyor, menüden Save It! seçiliyor ve video arkada inerken sıradaki videoya geçiliyor"><br>Paylaş'tan Save It!'i seçince video arkada iniyor, uygulama açılmıyor. Bu animasyon temsili, menü telefondan telefona değişiyor.</td>
-<td width="50%" align="center" valign="top"><b>Link yapıştırma</b><br><br><img src="./gorseller/indirme.gif" width="300" alt="Link yapıştırılıyor, video iniyor ve listeye ekleniyor"><br>Linki yapıştırıp indirme düğmesine basınca video iniyor ve o sekmenin listesine ekleniyor.</td>
+<td width="50%" align="center" valign="top"><b>Paylaş menüsü</b><br><br><img src="./gorseller/tr/paylas.gif" width="300" alt="Bir video uygulamasında Paylaş'a basılıyor, menüden Save It! seçiliyor ve video arkada inerken sıradaki videoya geçiliyor"><br>Paylaş'tan Save It!'i seçince video arkada iniyor, uygulama açılmıyor. Bu animasyon temsili, menü telefondan telefona değişiyor.</td>
+<td width="50%" align="center" valign="top"><b>Link yapıştırma</b><br><br><img src="./gorseller/tr/indirme.gif" width="300" alt="Link yapıştırılıyor, video iniyor ve listeye ekleniyor"><br>Linki yapıştırıp indirme düğmesine basınca video iniyor ve o sekmenin listesine ekleniyor.</td>
 </tr>
 <tr>
-<td width="50%" align="center" valign="top"><b>Doğru sekme</b><br><br><img src="./gorseller/sekme.gif" width="300" alt="YouTube sekmesine TikTok linki yapıştırılıyor, uygulama TikTok sekmesine geçiyor ve inen video sekmede nokta olarak görünüyor"><br>Yapıştırılan link başka bir platformunsa uygulama o platformun sekmesine geçiyor. Sekmedeki nokta orada bir video indiğini gösteriyor.</td>
-<td width="50%" align="center" valign="top"><b>Sadece ses</b><br><br><img src="./gorseller/mp3.gif" width="300" alt="Biçim MP3, kalite 320 kbps seçiliyor ve videonun sesi iniyor"><br>Biçim MP3 olunca video kalitesi yerine ses kalitesi seçiliyor.</td>
+<td width="50%" align="center" valign="top"><b>Doğru sekme</b><br><br><img src="./gorseller/tr/sekme.gif" width="300" alt="YouTube sekmesine TikTok linki yapıştırılıyor, uygulama TikTok sekmesine geçiyor ve inen video sekmede nokta olarak görünüyor"><br>Yapıştırılan link başka bir platformunsa uygulama o platformun sekmesine geçiyor. Sekmedeki nokta orada bir video indiğini gösteriyor.</td>
+<td width="50%" align="center" valign="top"><b>Sadece ses</b><br><br><img src="./gorseller/tr/mp3.gif" width="300" alt="Biçim MP3, kalite 320 kbps seçiliyor ve videonun sesi iniyor"><br>Biçim MP3 olunca video kalitesi yerine ses kalitesi seçiliyor.</td>
 </tr>
 <tr>
-<td width="50%" align="center" valign="top"><b>Arama</b><br><br><img src="./gorseller/arama.gif" width="300" alt="Bütün indirilenlerde göl kelimesi aranıyor, sonra sadece Reddit'ten inenler gösteriliyor"><br>Bütün platformların indirilenleri bir arada görülebiliyor. Başlığa göre aranıyor, platforma göre ayrılıyor.</td>
-<td width="50%" align="center" valign="top"><b>Ayarlar</b><br><br><img src="./gorseller/ayarlar.gif" width="300" alt="Ayarlar'ın Paylaşım sekmesinde kalite ve biçim değiştiriliyor, Sormadan indir kapatılıp açılıyor"><br>Paylaş menüsünden inecek videoların biçimi ve kalitesi. "Sormadan indir" kapalıysa uygulama açılıyor, biçimi orada seçiyorsun.</td>
+<td width="50%" align="center" valign="top"><b>Arama</b><br><br><img src="./gorseller/tr/arama.gif" width="300" alt="Bütün indirilenlerde göl kelimesi aranıyor, sonra sadece Reddit'ten inenler gösteriliyor"><br>Bütün platformların indirilenleri bir arada görülebiliyor. Başlığa göre aranıyor, platforma göre ayrılıyor.</td>
+<td width="50%" align="center" valign="top"><b>Ayarlar</b><br><br><img src="./gorseller/tr/ayarlar.gif" width="300" alt="Ayarlar'ın Paylaşım sekmesinde kalite ve biçim değiştiriliyor, Sormadan indir kapatılıp açılıyor"><br>Paylaş menüsünden inecek videoların biçimi ve kalitesi. "Sormadan indir" kapalıysa uygulama açılıyor, biçimi orada seçiyorsun.</td>
 </tr>
 </table>
 
-Paylaş menüsü dışındaki görüntüler uygulamanın kendi arayüzünden, içlerindeki videolar örnek. Arayüz sadece Türkçe. Hangi sürümde ne değiştiği [SURUMLER.md](./SURUMLER.md) dosyasında.
+Paylaş menüsü dışındaki görüntüler uygulamanın kendi arayüzünden, içlerindeki videolar örnek. Hangi sürümde ne değiştiği [SURUMLER.md](./SURUMLER.md) dosyasında.
 
 ## Hangi linkler çalışıyor
 
@@ -82,7 +83,7 @@ iPhone uygulaması yok.
 
 Program bilgisayarda çalışır, tarayıcıdan kullanırsın. Python 3.10 ya da üstü gerekiyor.
 
-![Save It! bilgisayarda, tarayıcıda açık: 4K seçiliyor ve iki video aynı anda iniyor](./gorseller/bilgisayar.gif)
+![Save It! bilgisayarda, tarayıcıda açık: 4K seçiliyor ve iki video aynı anda iniyor](./gorseller/tr/bilgisayar.gif)
 
 Windows'ta `video-indirici/baslat.bat` dosyasına çift tıkla. Paketleri kurar, her açılışta günceller ve aynı Wi-Fi'daki telefonların da bağlanmasına izin verir.
 
@@ -111,7 +112,7 @@ Sonra `http://localhost:8080` adresini aç.
 
 Hesap isteyen bir videoda telefonda şöyle oluyor. Giriş yaptıktan sonra indirme kendiliğinden yeniden başlıyor, arada açılan giriş sayfası animasyonda yok.
 
-<img src="./gorseller/giris.gif" width="300" alt="X'teki bir video giriş istiyor, Giriş yap düğmesine basılıyor ve indirme yeniden başlıyor">
+<img src="./gorseller/tr/giris.gif" width="300" alt="X'teki bir video giriş istiyor, Giriş yap düğmesine basılıyor ve indirme yeniden başlıyor">
 
 ## Klasörler
 
@@ -120,6 +121,7 @@ Hesap isteyen bir videoda telefonda şöyle oluyor. Giriş yaptıktan sonra indi
 | `video-indirici/video_indirici.py` | Linki tanıyan, videoyu indiren ve listeyi tutan Python programı |
 | `video-indirici/arayuz/` | Arayüz (HTML, CSS, JavaScript), yazı tipleri ve logo |
 | `video-indirici/arayuz/tasarim.js` | Renkler, sekmeler, metinler ve sekme logoları |
+| `video-indirici/arayuz/diller.js` | İngilizce ve Almanca çeviriler |
 | `android/java/` | Android ekranı, Paylaş menüsü, arka planda indirme ve bildirimler |
 | `android/python/` | Telefonda çalışan kısım, yt-dlp güncelleyicisi ve tarayıcı gibi bağlanan katman |
 | `android/derle.sh` | APK'yı derleyen betik (Linux) |

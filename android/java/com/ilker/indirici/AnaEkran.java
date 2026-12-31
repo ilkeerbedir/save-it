@@ -220,7 +220,7 @@ public final class AnaEkran extends Activity implements Motor.Dinleyici {
         logo.setContentDescription(getString(R.string.ad));
         perde.addView(logo, new FrameLayout.LayoutParams(dp(LOGO_EN), ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.CENTER));
         TextView bilgi = new TextView(this);
-        bilgi.setText("İlk açılış biraz uzun sürebilir");
+        bilgi.setText(Dil.yazi(R.string.ilk_acilis));
         bilgi.setTextColor(0xffb4b6be);
         bilgi.setTextSize(14);
         FrameLayout.LayoutParams yer = new FrameLayout.LayoutParams(
@@ -267,7 +267,7 @@ public final class AnaEkran extends Activity implements Motor.Dinleyici {
         yazi.setTextIsSelectable(true);
         dikey.addView(yazi);
         Button yeniden = new Button(this);
-        yeniden.setText("Yeniden dene");
+        yeniden.setText(Dil.yazi(R.string.yeniden_dene));
         yeniden.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
@@ -395,6 +395,21 @@ public final class AnaEkran extends Activity implements Motor.Dinleyici {
             }
         }
 
+        /** Uygulamanın dili: {secim, kod}. Seçim boşsa telefonun dili geçerlidir. */
+        @JavascriptInterface
+        public String dil() {
+            try {
+                return new JSONObject().put("secim", Dil.secim()).put("kod", Dil.kod()).toString();
+            } catch (JSONException e) {
+                throw new IllegalStateException(e);
+            }
+        }
+
+        @JavascriptInterface
+        public void dilYaz(String secim) {
+            Dil.sec(secim);
+        }
+
         @JavascriptInterface
         public void bildirimIzni() {
             runOnUiThread(new Runnable() {
@@ -466,12 +481,12 @@ public final class AnaEkran extends Activity implements Motor.Dinleyici {
         ust.setGravity(Gravity.CENTER_VERTICAL);
         ust.setPadding(dp(16), dp(6), dp(8), dp(6));
         TextView baslik = new TextView(this);
-        baslik.setText("Hesabına gir, sonra “Giriş yaptım”a bas");
+        baslik.setText(Dil.yazi(R.string.giris_anlat));
         baslik.setTextColor(0xffffffff);
         baslik.setTextSize(15);
         ust.addView(baslik, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1));
         Button tamam = new Button(this);
-        tamam.setText("Giriş yaptım");
+        tamam.setText(Dil.yazi(R.string.giris_yaptim));
         tamam.setAllCaps(false);
         ust.addView(tamam);
         ekran.addView(ust);
@@ -495,7 +510,7 @@ public final class AnaEkran extends Activity implements Motor.Dinleyici {
             public void onClick(View v) {
                 String cerez = CookieManager.getInstance().getCookie(bilgi[1]);
                 if (cerez == null || !cerez.contains(bilgi[2])) {
-                    mesaj("Henüz giriş yapılmamış görünüyor");
+                    mesaj(Dil.yazi(R.string.giris_yok));
                     return;
                 }
                 girisiKapat();
@@ -539,7 +554,7 @@ public final class AnaEkran extends Activity implements Motor.Dinleyici {
                     js("girisTamam(" + JSONObject.quote(platform) + ")");
                 } catch (Exception e) {
                     android.util.Log.e("Indirici", "giriş iletilemedi", e);
-                    mesaj("Giriş kaydedilemedi, yeniden dene");
+                    mesaj(Dil.yazi(R.string.giris_kaydedilemedi));
                 }
             }
         }.start();

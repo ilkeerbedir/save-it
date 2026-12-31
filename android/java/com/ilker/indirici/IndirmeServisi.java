@@ -54,9 +54,9 @@ public final class IndirmeServisi extends Service {
     private static NotificationManager yonetici(Context c) {
         NotificationManager nm = (NotificationManager) c.getSystemService(NOTIFICATION_SERVICE);
         nm.createNotificationChannel(
-                new NotificationChannel(KANAL, "Süren indirmeler", NotificationManager.IMPORTANCE_LOW));
+                new NotificationChannel(KANAL, Dil.yazi(R.string.kanal_suren), NotificationManager.IMPORTANCE_LOW));
         nm.createNotificationChannel(
-                new NotificationChannel(KANAL_BITEN, "Biten indirmeler", NotificationManager.IMPORTANCE_LOW));
+                new NotificationChannel(KANAL_BITEN, Dil.yazi(R.string.kanal_biten), NotificationManager.IMPORTANCE_LOW));
         return nm;
     }
 
@@ -88,7 +88,7 @@ public final class IndirmeServisi extends Service {
     static void bitti(Context c, String baslik, String yazi, Uri dosya, String tur) {
         Intent ac = new Intent(Intent.ACTION_VIEW).setDataAndType(dosya, tur)
                 .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION | Intent.FLAG_ACTIVITY_NEW_TASK);
-        haberVer(c, baslik, yazi, ac, "Downloads klasörüne kaydedildi", true);
+        haberVer(c, baslik, yazi, ac, Dil.yazi(R.string.kaydedildi), true);
     }
 
     /**
@@ -96,7 +96,7 @@ public final class IndirmeServisi extends Service {
      * İş ekrandan başlatıldıysa orada "Tekrar dene" kartı durur, o zaman sadece uygulama açılır.
      */
     static void olmadi(Context c, String neden, String metin, boolean kartVar) {
-        haberVer(c, "Video inmedi", neden, kartVar ? new Intent(c, AnaEkran.class) : AnaEkran.linkle(c, metin, false), neden, !kartVar);
+        haberVer(c, Dil.yazi(R.string.inmedi), neden, kartVar ? new Intent(c, AnaEkran.class) : AnaEkran.linkle(c, metin, false), neden, !kartVar);
     }
 
     private static void haberVer(final Context c, final String baslik, final String yazi, final Intent ac, final String kisa,
@@ -130,7 +130,7 @@ public final class IndirmeServisi extends Service {
     @Override
     public int onStartCommand(Intent niyet, int bayrak, int no) {
         yonetici(this);
-        startForeground(SUREN, surenBildirim(this, "Save It! indiriyor", "Hazırlanıyor", -1),
+        startForeground(SUREN, surenBildirim(this, Dil.yazi(R.string.indiriyor), Dil.yazi(R.string.hazirlaniyor), -1),
                 ServiceInfo.FOREGROUND_SERVICE_TYPE_DATA_SYNC);
         ayakta = true;
         if (!istenen) {

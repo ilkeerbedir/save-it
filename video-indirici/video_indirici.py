@@ -16,6 +16,7 @@ import hashlib
 import http.cookiejar
 import ipaddress
 import json
+import locale
 import logging
 import os
 import re
@@ -78,6 +79,44 @@ ayar = {
 }
 gecmis_no = 0                # geçmiş her değiştiğinde artar; arayüz ancak o zaman yeniden okur
 son_silinen: list[dict] = []  # "Geri al" için
+
+
+# ---------------------------------------------------------------- dil
+
+def dilleri_oku() -> dict:
+    """Arayüzle ortak çeviri dosyası: dil -> Türkçe yazı -> karşılığı. Dosya yoksa her şey Türkçe kalır."""
+    try:
+        return json.loads((ARAYUZ / "diller.js").read_text(encoding="utf-8").split("window.DILLER =", 1)[1].strip().rstrip(";"))
+    except FileNotFoundError:
+        return {}
+
+
+DILLER = dilleri_oku()
+
+
+def cevir(metin: str, dil: str) -> str:
+    """Yazıların Türkçesi kodda durur ve öyle saklanır, istenen dile dışarı verilirken çevrilir."""
+    sozluk = DILLER.get(dil, {})
+    bas, ayrac, ayrinti = metin.partition(" Ayrıntı: ")
+    if ayrac:   # sonuna yt-dlp'nin kendi hatası eklenmiş
+        return f"{sozluk.get(bas, bas)} {sozluk.get('Ayrıntı:', 'Ayrıntı:')} {ayrinti}"
+    return sozluk.get(metin, metin)
+
+
+def istek_dili(istek=None) -> str:
+    """Arayüz dilini X-Dil ile söyler. Söylemediyse tarayıcının dili; o da yoksa istek bir programdan geliyordur, Türkçe."""
+    istek = istek or request
+    dil = istek.headers.get("X-Dil")
+    if dil in ("tr", "en", "de"):
+        return dil
+    if not istek.accept_languages:
+        return "tr"
+    return istek.accept_languages.best_match(["tr", "en", "de"]) or "en"
+
+
+def sistem_dili() -> str:
+    ad = (locale.getlocale()[0] or "").lower()   # Linux'ta tr_TR, Windows'ta Turkish_Türkiye
+    return "tr" if ad.startswith(("tr", "turkish")) else "de" if ad.startswith(("de", "german")) else "en"
 
 
 # ---------------------------------------------------------------- yt-dlp
@@ -708,6 +747,8 @@ def indir(is_id: str) -> None:
             isim["baslik"] = baslik_sec({**parcalar[0], "title": bilgi.get("title") or parcalar[0].get("title"),
                                          "description": bilgi.get("description") or parcalar[0].get("description")},
                                         isim["platform"])
+            if isim["baslik"] in ("Adsız video", "Reddit videosu"):
+                isim["baslik"] = cevir(isim["baslik"], isim["_dil"])
             isim["kalite"] = kalite_yazisi(parcalar[0], isim)
             isim["sure"] = int(parcalar[0].get("duration") or 0)
             isim["_akislar"] = [a for p in parcalar for a in (p.get("requested_formats") or [p])]
@@ -794,7 +835,7 @@ def kapidaki_kontrol():
     if ayar["anahtar"] and (ayar["mobil"] or request.remote_addr != "127.0.0.1"):
         verilen = request.args.get("k") or request.cookies.get("anahtar") or ""
         if not secrets.compare_digest(verilen.encode(), ayar["anahtar"].encode()):
-            return "Terminalde yazan adresin tamamını aç (sonunda ?k= olan).", 403
+            return cevir("Terminalde yazan adresin tamamını aç (sonunda ?k= olan).", istek_dili()), 403
 
 
 def icerik_kurali() -> str:
@@ -853,10 +894,11 @@ def logo(platform):
 
 @app.get("/api/durum")
 def durum():
+    dil = istek_dili()
     with kilit:
         acik = [
             {k: v for k, v in i.items() if not k.startswith("_")}
-            | {"dosyalar": [dosya_adi(i, n) for n in range(len(i["_dosyalar"]))]}
+            | {"dosyalar": [dosya_adi(i, n) for n in range(len(i["_dosyalar"]))], "hata": i["hata"] and cevir(i["hata"], dil)}
             for i in isler.values() if not i["_teslim"] and not i["_iptal"]
         ]
         logolar = [p for p in PLATFORMLAR if logo_bul(p)]
@@ -870,7 +912,7 @@ def indirmeyi_baslat():
     try:
         platform, link = linki_coz(str(istek.get("link", "")))
     except LinkHatasi as hata:
-        return jsonify(hata=str(hata)), 400
+        return jsonify(hata=cevir(str(hata), istek_dili())), 400
     bicim, kalite = istek.get("bicim", "MP4"), istek.get("kalite", 1080)
     if bicim not in BICIMLER or kalite not in (SES_KALITELERI if bicim == "MP3" else VIDEO_KALITELERI):
         abort(400)
@@ -878,12 +920,12 @@ def indirmeyi_baslat():
     with kilit:
         for i in isler.values():
             if (i["link"], i["_istenen"], i["_kalite"]) == (link, bicim, kalite) and not i["_bitis"] and not i["_iptal"]:
-                return jsonify(hata="Bu video zaten iniyor."), 409
+                return jsonify(hata=cevir("Bu video zaten iniyor.", istek_dili())), 409
         is_id = secrets.token_hex(6)
         isler[is_id] = {
             "id": is_id, "platform": platform, "link": link, "baslik": None, "bicim": bicim, "kalite": "",
             "durum": "araniyor", "yuzde": 0, "hata": None, "giris": False, "boyut": 0, "sure": 0, "kapak": False,
-            "bulma": 0, "indirme": 0, "_kalite": kalite, "_istenen": bicim, "_iptal": False,
+            "bulma": 0, "indirme": 0, "_kalite": kalite, "_istenen": bicim, "_iptal": False, "_dil": istek_dili(),
             "_akis": akis, "_akislar": [], "_dosyalar": [], "_bitis": None, "_teslim": None,
         }
     threading.Thread(target=indir, args=(is_id,), daemon=True).start()
@@ -994,21 +1036,22 @@ def anahtari_al() -> str:
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description="Save It! video indirici")
-    parser.add_argument("--ag", action="store_true", help="aynı Wi-Fi'daki telefondan açılabilsin")
-    parser.add_argument("--tarayici", help="hesabına girdiğin tarayıcı (ör. firefox)")
+    dil = sistem_dili()
+    parser = argparse.ArgumentParser(description="Save It!")
+    parser.add_argument("--ag", action="store_true", help=cevir("aynı Wi-Fi'daki telefondan açılabilsin", dil))
+    parser.add_argument("--tarayici", help=cevir("hesabına girdiğin tarayıcı (ör. firefox)", dil))
     parser.add_argument("--port", type=int, default=8080)
     secim = parser.parse_args()
     ayar["tarayici"] = secim.tarayici
     eski_yerden_tasi()
 
-    print("\n  Bilgisayardan aç: ", f"http://localhost:{secim.port}")
+    print("\n ", cevir("Bilgisayardan aç:", dil), f"http://localhost:{secim.port}")
     if secim.ag:
         ayar["anahtar"] = anahtari_al()
-        print("  Telefondan aç:    ", f"http://{yerel_ip()}:{secim.port}/?k={ayar['anahtar']}")
+        print(" ", cevir("Telefondan aç:", dil), f"http://{yerel_ip()}:{secim.port}/?k={ayar['anahtar']}")
     if not ffmpeg_yolu():
-        print("  Uyarı: ffmpeg yok, videolar düşük kalitede inebilir.")
-    print("  Kapatmak için Ctrl+C\n")
+        print(" ", cevir("Uyarı: ffmpeg yok, videolar düşük kalitede inebilir.", dil))
+    print(" ", cevir("Kapatmak için Ctrl+C", dil) + "\n")
 
     logging.getLogger("werkzeug").setLevel(logging.ERROR)
     flask.cli.show_server_banner = lambda *_: None

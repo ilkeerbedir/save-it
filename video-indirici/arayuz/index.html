@@ -140,7 +140,7 @@
   .ayar input::before { content: ""; display: block; width: 18px; height: 18px; margin: 3px; border-radius: 50%; background: #fff; transition: transform .2s var(--egri); }
   .ayar input:checked { background: #eeeff1; } .ayar input:checked::before { transform: translateX(16px); background: #191a1d; }
   .ayar select:disabled { opacity: .45; cursor: default; }
-  .ayar > span { padding: 8px 0; } .ayar span small { display: block; margin: 0; }
+  .ayar > span:not(.sim) { padding: 8px 0; } .ayar span small { display: block; margin: 0; }
   .bolumler { display: flex; gap: 22px; margin-bottom: 10px; box-shadow: inset 0 -1px #ffffff20; overflow-x: auto; scrollbar-width: none; }
   .bolumler button { flex: none; min-height: 44px; color: var(--soluk); font-weight: 500; border-bottom: 2px solid transparent; }
   .bolumler button[aria-selected="true"] { color: #fff; border-color: #fff; }
@@ -172,7 +172,7 @@
   @media (max-width: 359px) {
     .sekmeler { margin-inline: -10px; } .sekmeler button { font-size: 13px; }
     .giris { padding-left: 11px; gap: 9px; } #yapistir .sim { display: none; } #yapistir { padding-inline: 11px 9px; }
-    .bolumler { gap: 12px; } .secenekler { gap: 6px; } .sec { padding: 0 9px; } .kapak { width: 88px; } .satir { gap: 10px; }
+    .bolumler { gap: 12px; } .secenekler { gap: 6px; } .sec { padding: 0 9px; } #kalite { flex: 1.35; } .kapak { width: 88px; } .satir { gap: 10px; }
   }
   @media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition: none !important; animation: none !important; } }
   .duragan *, .duragan *::before, .duragan *::after { transition: none !important; animation: none !important; }
@@ -224,6 +224,7 @@
 <div id="bildirim" hidden><span role="status"></span><button type="button"></button></div>
 
 <script src="/arayuz/tasarim.js"></script>
+<script src="/arayuz/diller.js"></script>
 <script>
 const uygulama = window.Android;   // Android uygulamasının içindeysek var, tarayıcıda yok
 const $ = s => document.querySelector(s);
@@ -265,6 +266,37 @@ function h(etiket, ozellik = {}, ...cocuklar) {
 const sakla = (ad, deger) => { try { localStorage.setItem("saveit." + ad, JSON.stringify(deger)); } catch {} };
 const oku = (ad, yoksa) => { try { return JSON.parse(localStorage.getItem("saveit." + ad)) ?? yoksa; } catch { return yoksa; } };
 
+/* ---- dil ---- */
+/* Kodda her yazının Türkçesi durur, T() o anki dildeki karşılığını diller.js'ten bulur. Seçim yoksa telefonun ya da tarayıcının dili geçerlidir. */
+const DILLER = { tr: ["Türkçe", "tr-TR"], en: ["English", "en-GB"], de: ["Deutsch", "de-DE"] };
+let dil, dilSecimi;   // dilSecimi: "" (otomatik) ya da kullanıcının seçtiği
+const T = (metin, d = {}) => (window.DILLER?.[dil]?.[metin] ?? metin).replace(/\{(\w+)\}/g, (y, ad) => d[ad] ?? y);
+const yerel = () => DILLER[dil][1];
+function dilOku() {
+  // Android'de seçimi uygulama tutar, çünkü bildirimler sayfa kapalıyken de o dilde çıkar.
+  if (uygulama?.dil) { const d = JSON.parse(uygulama.dil()); dilSecimi = d.secim; dil = d.kod; }
+  else { dilSecimi = oku("dil", ""); if (!DILLER[dilSecimi]) dilSecimi = ""; dil = dilSecimi || (navigator.languages.map(x => x.slice(0, 2).toLowerCase()).find(x => DILLER[x]) ?? "en"); }
+  document.documentElement.lang = dil;
+}
+/* Sayfanın kendi yazıları: ilk halleri saklanır, dil değişince oradan yeniden yazılır. */
+const sabitler = [];
+(function topla(e) {
+  for (const ad of ["aria-label", "placeholder"]) if (e.getAttribute(ad)) { const m = e.getAttribute(ad); sabitler.push(() => e.setAttribute(ad, T(m))); }
+  for (const c of e.childNodes) {
+    if (c.nodeType === 1 && c.tagName !== "SCRIPT") topla(c);
+    else if (c.nodeType === 3 && c.data.trim()) { const m = c.data.trim(); sabitler.push(() => { c.data = T(m); }); }
+  }
+})(document.body);
+function dilUygula() { dilOku(); for (const yaz of sabitler) yaz(); }
+function dilSec(d) {
+  if (uygulama?.dilYaz) uygulama.dilYaz(d); else sakla("dil", d);
+  dilUygula(); uyariVer(""); secimiGoster(); tasarimUygula(tasarim); isleriCiz();
+  if (!$("#hepsi").hidden) suzgeciKur();
+  yenile();   // süren indirmelerin hata yazıları motordan gelir
+}
+/* Motor da hata yazılarını bu dilde versin diye her istekte dil söylenir. */
+const iste = (yol, s = {}) => fetch(yol, { ...s, headers: { "X-Dil": dil, ...s.headers } });
+
 /* ---- tasarım ---- */
 const PLATFORMLAR = {
   youtube:   { ad: "YouTube",   site: /(^|\.)(youtube\.com|youtu\.be)$/ },
@@ -283,10 +315,10 @@ function tasarimUygula(t) {
   kok.dataset.yazi = oku("yazi", t.yazi);
   document.querySelector("meta[name=theme-color]").content = r.ust;
   $("#ad").alt = t.ad;
-  $("#indir-yazi").textContent = t.metin.dugme; $("#indir-yazi").hidden = !t.metin.dugme;   // boşsa sadece simge
-  $("#indir").setAttribute("aria-label", t.metin.dugme || "İndir");
+  $("#indir-yazi").textContent = T(t.metin.dugme); $("#indir-yazi").hidden = !t.metin.dugme;   // boşsa sadece simge
+  $("#indir").setAttribute("aria-label", T(t.metin.dugme || "İndir"));
   ozelSimge = t.simgeler ?? {};
-  $("#gecmis-bas").textContent = t.metin.gecmis;
+  $("#gecmis-bas").textContent = T(t.metin.gecmis);
   for (const { p, ad } of t.sekmeler) PLATFORMLAR[p].ad = ad;
   sekmeleriKur();
   gecmisiCiz();
@@ -322,7 +354,7 @@ function sekmeSec(p) {
   $("#indirme").style.setProperty("--vurgu", tasarim.renkler[p]);
   sekmeler.forEach((s, n) => { s.setAttribute("aria-selected", n === yeni); s.tabIndex = n === yeni ? 0 : -1; });
   $("#form").setAttribute("aria-labelledby", `sekme-${p}`);
-  alan.placeholder = `${PLATFORMLAR[p].ad} bağlantısı`; alan.setAttribute("aria-label", alan.placeholder);
+  alan.placeholder = T("{ad} bağlantısı", PLATFORMLAR[p]); alan.setAttribute("aria-label", alan.placeholder);
   alan.value = taslak[p];
   alaniGuncelle();
   gecmisiCiz(); isleriCiz();   // her sekmenin indirilenleri de kendine ait
@@ -340,7 +372,7 @@ function noktalar() {
   if (JSON.stringify(gorulen) !== once || !oku("gorulen", null)) sakla("gorulen", gorulen);
   for (const s of sekmeler) {
     const p = s.dataset.p, is = p !== secili && sonIsler.find(i => i.platform === p), yeni = p !== secili && enYeni(p) > (gorulen[p] ?? 0);
-    const neden = is ? (is.durum === "hata" ? "indirme durdu" : "indiriliyor") : yeni ? "yeni indirilen var" : "";
+    const neden = is ? (is.durum === "hata" ? T("indirme durdu") : T("indiriliyor")) : yeni ? T("yeni indirilen var") : "";
     if ((s.dataset.neden ?? "") === neden) continue;
     s.dataset.neden = neden; s.querySelector(".nokta")?.remove(); s.removeAttribute("aria-label");
     if (!neden) continue;
@@ -384,7 +416,7 @@ function yerlestir(metin) {
 alan.oninput = () => { const p = linkePlatform(alan.value); p && p !== secili ? yerlestir(alan.value) : alaniGuncelle(); };
 $(".giris").onclick = e => { if (!e.target.closest("button")) alan.focus(); };
 $("#yapistir").onclick = async () => {
-  try { const m = (await pano()).trim(); m ? yerlestir(m) : bildir("Panoda bağlantı yok."); } catch { alan.focus(); }
+  try { const m = (await pano()).trim(); m ? yerlestir(m) : bildir(T("Panoda bağlantı yok.")); } catch { alan.focus(); }
 };
 $("#sil").onclick = () => { alan.value = ""; alaniGuncelle(); alan.focus(); };
 
@@ -394,13 +426,13 @@ const secim = { bicim: "MP4", video: 1080, ses: 192, ...oku("secim", {}) };
 const kaliteDegeri = () => secim.bicim === "MP3" ? secim.ses : secim.video;
 const kaliteYaz = k => secim.bicim === "MP3" ? `${k} kbps` : `${k}p`;
 function secimiGoster() {
-  $("#bicim span").textContent = secim.bicim; $("#bicim").setAttribute("aria-label", `Biçim: ${secim.bicim}`);
-  $("#kalite span").textContent = kaliteYaz(kaliteDegeri()); $("#kalite").setAttribute("aria-label", `Kalite: ${kaliteYaz(kaliteDegeri())}`);
+  $("#bicim span").textContent = secim.bicim; $("#bicim").setAttribute("aria-label", T("Biçim: {deger}", { deger: secim.bicim }));
+  $("#kalite span").textContent = kaliteYaz(kaliteDegeri()); $("#kalite").setAttribute("aria-label", T("Kalite: {deger}", { deger: kaliteYaz(kaliteDegeri()) }));
   sakla("secim", secim);
 }
 function secenekAc(baslik, liste, simdiki, sec) {
-  pencere(baslik, ...liste.map(([deger, yazi, not]) => {
-    const d = h("button", { className: "ayar", onclick: () => { sec(deger); secimiGoster(); pencereyiKapat(); } }, yazi, h("small", {}, not), deger === simdiki ? sim("tamam") : null);
+  pencere(T(baslik), ...liste.map(([deger, yazi, not]) => {
+    const d = h("button", { className: "ayar", onclick: () => { sec(deger); secimiGoster(); pencereyiKapat(); } }, yazi, h("small", {}, T(not)), deger === simdiki ? sim("tamam") : null);
     d.setAttribute("aria-pressed", deger === simdiki); return d;
   }));
 }
@@ -417,26 +449,26 @@ let sayac = null;
 
 $("#form").onsubmit = async e => {
   e.preventDefault();
-  if (!alan.value.trim()) return uyariVer("Önce bir video bağlantısı yapıştır.");
+  if (!alan.value.trim()) return uyariVer(T("Önce bir video bağlantısı yapıştır."));
   const p = secili;
   if (await baslat(alan.value)) { taslak[p] = ""; if (secili === p) { alan.value = ""; alaniGuncelle(); } alan.blur(); }
 };
 async function baslat(link, bicim = secim.bicim, kalite = kaliteDegeri()) {
   uyariVer(""); $("#indir").disabled = true;
   try {
-    const y = await fetch("/api/indir", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ link, bicim, kalite }) });
+    const y = await iste("/api/indir", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ link, bicim, kalite }) });
     const veri = await y.json();
     if (!y.ok) { uyariVer(veri.hata); return false; }
     benim.set(veri.id, { bicim, kalite }); uygulama?.izle(veri.id, link, bicim, kalite);
     yenile(); return true;
   } catch {
-    uyariVer(uygulama ? "İndirme motoru yanıt vermiyor. Uygulamayı kapatıp yeniden aç." : "Programa ulaşılamıyor. Bilgisayarda açık olduğundan emin ol.");
+    uyariVer(uygulama ? T("İndirme motoru yanıt vermiyor. Uygulamayı kapatıp yeniden aç.") : T("Programa ulaşılamıyor. Bilgisayarda açık olduğundan emin ol."));
     return false;
   } finally { $("#indir").disabled = false; }
 }
 function kaydet(is) {
   const istenen = benim.get(is.id); benim.delete(is.id);
-  if (istenen?.bicim === "WebM" && is.bicim !== "WebM") bildir(`Bu videonun WebM'i yok, ${is.bicim} olarak indi.`);
+  if (istenen?.bicim === "WebM" && is.bicim !== "WebM") bildir(T("Bu videonun WebM'i yok, {bicim} olarak indi.", is));
   if (uygulama) return;
   is.dosyalar.forEach((_, n) => setTimeout(() => {
     const a = h("a", { href: `/api/dosya/${is.id}/${n}`, download: "" });
@@ -460,14 +492,14 @@ window.geri = () => {   // telefonun geri tuşu; burada kapanacak bir şey yoksa
 const kapat = id => fetch(`/api/is/${id}`, { method: "DELETE" }).then(yenile, () => {});
 const tekrar = async is => { const b = benim.get(is.id); await kapat(is.id); await baslat(is.link, b?.bicim, b?.kalite); };
 const durumYazisi = (is, motor) => ({
-  araniyor: motor ? "Video bulunuyor" : "Motor hazırlanıyor", iniyor: `%${is.yuzde} indi`, birlesiyor: "Ses ve görüntü birleştiriliyor", ses: "Ses çıkarılıyor",
-  hazir: uygulama || benim.has(is.id) ? "Kaydediliyor" : "Hazır", hata: is.hata,
+  araniyor: motor ? T("Video bulunuyor") : T("Motor hazırlanıyor"), iniyor: T("%{yuzde} indi", is), birlesiyor: T("Ses ve görüntü birleştiriliyor"), ses: T("Ses çıkarılıyor"),
+  hazir: uygulama || benim.has(is.id) ? T("Kaydediliyor") : T("Hazır"), hata: is.hata,
 })[is.durum];
 
 function isKarti(is) {
   const k = h("div", { className: "is" }), bilgi = h("div", { className: "bilgi" },
     h("p", { className: "baslik" }), h("p", { className: "alt" }), h("div", { className: "iz" }, h("div")), h("div", { className: "islem" }));
-  const x = h("button", { className: "kare", onclick: () => kapat(is.id) }, sim("kapat")); x.setAttribute("aria-label", "İndirmeyi kaldır");
+  const x = h("button", { className: "kare", onclick: () => kapat(is.id) }, sim("kapat"));
   k.dataset.id = is.id; k.style.setProperty("--vurgu", tasarim.renkler[is.platform]); k.append(bilgi, x);
   return k;
 }
@@ -482,28 +514,28 @@ function isleriCiz() {
 }
 function isiGuncelle(k, is, motor) {
   const yazi = durumYazisi(is, motor), hata = is.durum === "hata";
-  k.querySelector(".baslik").textContent = is.baslik ?? `${PLATFORMLAR[is.platform].ad} bağlantısı`;
+  k.querySelector(".baslik").textContent = is.baslik ?? T("{ad} bağlantısı", PLATFORMLAR[is.platform]);
   const alt = k.querySelector(".alt"); if (alt.textContent !== yazi) alt.textContent = yazi; alt.classList.toggle("hata", hata);
   k.querySelector(".iz").hidden = hata; k.querySelector(".iz div").style.transform = `scaleX(${is.yuzde / 100})`;
-  const tur = is.durum + is.giris + benim.has(is.id);
+  const tur = is.durum + is.giris + benim.has(is.id) + dil;
   if (k.dataset.tur === tur) return;
-  k.dataset.tur = tur;
+  k.dataset.tur = tur; k.lastElementChild.setAttribute("aria-label", T("İndirmeyi kaldır"));
   k.querySelector(".islem").replaceChildren(...[
-    is.durum === "hazir" && !uygulama && !benim.has(is.id) && h("button", { className: "kucuk", onclick: () => kaydet(is) }, "Kaydet"),
-    is.giris && h("button", { className: "kucuk", onclick: () => uygulama.girisYap(is.platform) }, "Giriş yap"),
-    hata && h("button", { className: "kucuk", onclick: () => tekrar(is) }, "Tekrar dene"),
+    is.durum === "hazir" && !uygulama && !benim.has(is.id) && h("button", { className: "kucuk", onclick: () => kaydet(is) }, T("Kaydet")),
+    is.giris && h("button", { className: "kucuk", onclick: () => uygulama.girisYap(is.platform) }, T("Giriş yap")),
+    hata && h("button", { className: "kucuk", onclick: () => tekrar(is) }, T("Tekrar dene")),
   ].filter(Boolean));
   k.querySelector(".islem").hidden = !k.querySelector(".islem").children.length;
 }
 
 /* ---- geçmiş ---- */
 let gecmis = [], gecmisNo = -1, sonIsler = [], motorBilgi = {};
-const boyutYaz = b => b >= 1e9 ? `${(b / 1e9).toLocaleString("tr-TR", { maximumFractionDigits: 1 })} GB` : `${(b / 1e6).toLocaleString("tr-TR", { maximumFractionDigits: b < 1e8 ? 1 : 0 })} MB`;
+const boyutYaz = b => b >= 1e9 ? `${(b / 1e9).toLocaleString(yerel(), { maximumFractionDigits: 1 })} GB` : `${(b / 1e6).toLocaleString(yerel(), { maximumFractionDigits: b < 1e8 ? 1 : 0 })} MB`;
 const sureYaz = s => { const d = [Math.floor(s / 3600), Math.floor(s / 60) % 60, s % 60]; return (d[0] ? d : d.slice(1)).map(x => String(x).padStart(2, "0")).join(":"); };
 function gunYaz(z) {
-  const d = new Date(z * 1000), saat = d.toLocaleTimeString("tr-TR", { hour: "2-digit", minute: "2-digit" });
+  const d = new Date(z * 1000), saat = d.toLocaleTimeString(yerel(), { hour: "2-digit", minute: "2-digit" });
   const fark = Math.round((new Date().setHours(0, 0, 0, 0) - new Date(d).setHours(0, 0, 0, 0)) / 864e5);
-  return fark === 0 ? `Bugün ${saat}` : fark === 1 ? `Dün ${saat}` : d.toLocaleDateString("tr-TR", { day: "numeric", month: "long", year: "numeric" });
+  return fark === 0 ? T("Bugün {saat}", { saat }) : fark === 1 ? T("Dün {saat}", { saat }) : d.toLocaleDateString(yerel(), { day: "numeric", month: "long", year: "numeric" });
 }
 const kaliteKisa = k => k === "2160p" ? "4K" : k;
 function kapakKutusu(g) {
@@ -524,18 +556,18 @@ const duz = m => m.toLocaleLowerCase("tr-TR").replaceAll("ı", "i").normalize("N
 function gecmisiCiz() {
   const doldur = (ul, liste, bos, karisik) => ul.replaceChildren(...(liste.length ? liste.map(g => satir(g, karisik)) : [h("li", { className: "bos" }, bos)]));
   const buSekme = gecmis.filter(g => g.platform === secili);
-  doldur($("#son"), buSekme.slice(0, 4), tasarim.metin.bos);
+  doldur($("#son"), buSekme.slice(0, 4), T(tasarim.metin.bos));
   $("#tumu").hidden = !buSekme.length;
   if ($("#hepsi").hidden) return;
   const ara = duz($("#ara").value.trim()), liste = gecmis.filter(g => !suzgec || g.platform === suzgec);
   $("#temizle").disabled = !liste.length;
-  doldur($("#liste"), liste.filter(g => duz(`${g.baslik} ${PLATFORMLAR[g.platform].ad} ${g.bicim ?? ""}`).includes(ara)), ara ? "Bu aramayla eşleşen dosya yok." : tasarim.metin.bos, !suzgec);
+  doldur($("#liste"), liste.filter(g => duz(`${g.baslik} ${PLATFORMLAR[g.platform].ad} ${g.bicim ?? ""}`).includes(ara)), ara ? T("Bu aramayla eşleşen dosya yok.") : T(tasarim.metin.bos), !suzgec);
 }
 /* "Tümünü gör" ekranındaki sekmeler. Gelinen sekmeyle açılır, "Tümü" hepsini bir arada gösterir. */
 let suzgec = null;   // null: tümü
 function suzgeciKur() {
   const sec = (d, p) => { suzgec = p; for (const x of $("#suzgec").children) { x.setAttribute("aria-selected", x === d); x.tabIndex = x === d ? 0 : -1; } gecmisiCiz(); noktalar(); };
-  $("#suzgec").replaceChildren(...[[null, "Tümü"], ...sekmeler.map(s => [s.dataset.p, PLATFORMLAR[s.dataset.p].ad])].map(([p, ad]) => {
+  $("#suzgec").replaceChildren(...[[null, T("Tümü")], ...sekmeler.map(s => [s.dataset.p, PLATFORMLAR[s.dataset.p].ad])].map(([p, ad]) => {
     const d = h("button", { onclick: () => sec(d, p) }, ad);
     d.setAttribute("role", "tab"); d.setAttribute("aria-controls", "liste"); d.setAttribute("aria-selected", p === suzgec); d.tabIndex = p === suzgec ? 0 : -1; return d;
   }));
@@ -547,21 +579,21 @@ $("#suzgec").onkeydown = e => {
   e.preventDefault(); const y = d.at(git % d.length); y.focus(); y.click();
 };
 function ayrinti(g) {
-  const saniye = s => `${s.toLocaleString("tr-TR")} sn`;
-  pencere("Dosya ayrıntıları", h("div", { className: "ayrinti" }, kapakKutusu(g), h("p", { className: "baslik" }, g.baslik),
+  const saniye = s => T("{sayi} sn", { sayi: s.toLocaleString(yerel()) });
+  pencere(T("Dosya ayrıntıları"), h("div", { className: "ayrinti" }, kapakKutusu(g), h("p", { className: "baslik" }, g.baslik),
     h("p", {}, [PLATFORMLAR[g.platform].ad, g.bicim, kaliteKisa(g.kalite), g.boyut && boyutYaz(g.boyut)].filter(Boolean).join(", ")),
-    g.zaman ? h("p", {}, gunYaz(g.zaman)) : null, g.indirme ? h("p", {}, `Video ${saniye(g.bulma)} içinde bulundu, ${saniye(g.indirme)} içinde indi.`) : null),
-    h("button", { className: "genis", onclick: () => { pencereyiKapat(); gecmistenSil(`/${g.id}`, "Geçmişten kaldırıldı."); } }, "Geçmişten kaldır"));
+    g.zaman ? h("p", {}, gunYaz(g.zaman)) : null, g.indirme ? h("p", {}, T("Video {bulma} içinde bulundu, {indirme} içinde indi.", { bulma: saniye(g.bulma), indirme: saniye(g.indirme) })) : null),
+    h("button", { className: "genis", onclick: () => { pencereyiKapat(); gecmistenSil(`/${g.id}`, T("Geçmişten kaldırıldı.")); } }, T("Geçmişten kaldır")));
 }
 async function gecmistenSil(yol, mesaj) {
   await fetch("/api/gecmis" + yol, { method: "DELETE" }); yenile();
-  bildir(mesaj, "Geri al", async () => { await fetch("/api/gecmis/geri", { method: "POST", headers: { "Content-Type": "application/json" }, body: "{}" }); yenile(); });
+  bildir(mesaj, T("Geri al"), async () => { await fetch("/api/gecmis/geri", { method: "POST", headers: { "Content-Type": "application/json" }, body: "{}" }); yenile(); });
 }
 $("#temizle").onclick = () => {   // hangi sekmedeyse sadece onu temizler
   const p = suzgec, ad = p && PLATFORMLAR[p].ad;
-  pencere(ad ? `${ad} geçmişi temizlensin mi?` : "Bütün geçmiş temizlensin mi?",
-    h("p", { style: "color:var(--soluk)" }, `${ad ? `Sadece ${ad} kayıtları` : "Bütün platformların kayıtları"} silinir. İndirdiğin dosyalar yerinde kalır.`),
-    h("button", { className: "genis", onclick: () => { pencereyiKapat(); gecmistenSil(p ? `?platform=${p}` : "", ad ? `${ad} geçmişi temizlendi.` : "Geçmiş temizlendi."); } }, "Temizle"));
+  pencere(ad ? T("{ad} geçmişi temizlensin mi?", { ad }) : T("Bütün geçmiş temizlensin mi?"),
+    h("p", { style: "color:var(--soluk)" }, ad ? T("Sadece {ad} kayıtları silinir. İndirdiğin dosyalar yerinde kalır.", { ad }) : T("Bütün platformların kayıtları silinir. İndirdiğin dosyalar yerinde kalır.")),
+    h("button", { className: "genis", onclick: () => { pencereyiKapat(); gecmistenSil(p ? `?platform=${p}` : "", ad ? T("{ad} geçmişi temizlendi.", { ad }) : T("Geçmiş temizlendi.")); } }, T("Temizle")));
 };
 function ekran(hepsi) {
   $("#hepsi").hidden = !hepsi; $("#ana").hidden = $("#indirme").hidden = hepsi;
@@ -587,38 +619,41 @@ function bildir(metin, dugme, tik) {
 function paylasimBolumu() {
   const a = { hemen: true, bicim: "MP4", video: 1080, ses: 192, ...JSON.parse(uygulama.paylasimAyari()) };
   const secici = (liste, simdiki, sec) => { const s = h("select", { onchange: () => { sec(s.value); ciz(); } }, ...liste.map(([value, ad]) => h("option", { value }, ad))); s.value = simdiki; return s; };
-  const bicim = secici([["MP4", "MP4"], ["WebM", "WebM"], ["MP3", "MP3, sadece ses"]], a.bicim, d => a.bicim = d);
+  const bicim = secici([["MP4", "MP4"], ["WebM", "WebM"], ["MP3", T("MP3, sadece ses")]], a.bicim, d => a.bicim = d);
   const video = secici(KALITELER.map(([k]) => [k, `${k}p`]), a.video, d => a.video = +d), ses = secici(SES.map(([k]) => [k, `${k} kbps`]), a.ses, d => a.ses = +d);
-  const hemen = h("input", { type: "checkbox", checked: a.hemen, onchange: () => { a.hemen = hemen.checked; ciz(); } }), not = h("small"), kalite = h("label", { className: "ayar" }, "Kalite", video, ses);
+  const hemen = h("input", { type: "checkbox", checked: a.hemen, onchange: () => { a.hemen = hemen.checked; ciz(); } }), not = h("small"), kalite = h("label", { className: "ayar" }, T("Kalite"), video, ses);
   hemen.setAttribute("role", "switch");
   const ciz = () => {
     const sadeceSes = a.bicim === "MP3"; video.hidden = sadeceSes; ses.hidden = !sadeceSes;
     bicim.disabled = video.disabled = ses.disabled = !a.hemen;
-    not.textContent = a.hemen ? "Uygulama açılmaz, video arkada iner" : "Uygulama açılır, biçimi orada seçersin";
+    not.textContent = a.hemen ? T("Uygulama açılmaz, video arkada iner") : T("Uygulama açılır, biçimi orada seçersin");
     uygulama.paylasimAyariYaz(JSON.stringify(a));
   };
   ciz(); uygulama.bildirimIzni();
-  return h("div", {}, h("p", { className: "aciklama" }, "Beğendiğin videoda Paylaş'a bas ve Save It!'i seç. Video burada seçtiğin ayarlarla Downloads'a iner."),
-    h("label", { className: "ayar" }, h("span", {}, "Sormadan indir", not), hemen), h("label", { className: "ayar" }, "Biçim", bicim), kalite);
+  return h("div", {}, h("p", { className: "aciklama" }, T("Beğendiğin videoda Paylaş'a bas ve Save It!'i seç. Video burada seçtiğin ayarlarla Downloads'a iner.")),
+    h("label", { className: "ayar" }, h("span", {}, T("Sormadan indir"), not), hemen), h("label", { className: "ayar" }, T("Biçim"), bicim), kalite);
 }
 $("#ayarlar").onclick = () => {
   const yazi = h("select", { onchange: () => { sakla("yazi", yazi.value); document.documentElement.dataset.yazi = yazi.value; } },
-    ...[["roboto", "Roboto"], ["open", "Open Sans"], ["sistem", "Sistem"]].map(([value, a]) => h("option", { value }, a)));
+    ...[["roboto", "Roboto"], ["open", "Open Sans"], ["sistem", T("Sistem")]].map(([value, a]) => h("option", { value }, a)));
   yazi.value = document.documentElement.dataset.yazi;
   const az = h("input", { type: "checkbox", checked: hareketAz.matches || document.body.classList.contains("duragan"), disabled: hareketAz.matches,
     onchange: () => { document.body.classList.toggle("duragan", az.checked); sakla("duragan", az.checked); } });
   az.setAttribute("role", "switch");
-  const genel = h("div", {}, h("label", { className: "ayar" }, "Yazı tipi", yazi), h("label", { className: "ayar" }, "Hareketi azalt", az),
-    motorBilgi.motor_yeni && uygulama ? h("div", { className: "ayar" }, "Yeni indirme motoru hazır", h("button", { className: "kucuk", onclick: () => uygulama.yenidenBaslat() }, "Şimdi geç"))
-      : h("div", { className: "ayar" }, "İndirme motoru", h("small", {}, motorBilgi.motor ?? "Hazırlanıyor")));
-  if (!uygulama?.paylasimAyari) return pencere("Ayarlar", genel);   // paylaş menüsü sadece Android uygulamasında var
-  const ic = h("div", { id: "ayar-ic" }, genel), bolumler = [["Genel", () => genel], ["Paylaşım", paylasimBolumu]].map(([ad, icerik], n) => {
+  const diller = h("select", { onchange: () => { dilSec(diller.value); $("#ayarlar").onclick(); $("#pencere select").focus(); } },
+    ...[["", T("Otomatik")], ...Object.entries(DILLER).map(([value, [ad]]) => [value, ad])].map(([value, a]) => h("option", { value }, a)));
+  diller.value = dilSecimi;
+  const genel = h("div", {}, h("label", { className: "ayar" }, T("Dil"), diller), h("label", { className: "ayar" }, T("Yazı tipi"), yazi), h("label", { className: "ayar" }, T("Hareketi azalt"), az),
+    motorBilgi.motor_yeni && uygulama ? h("div", { className: "ayar" }, T("Yeni indirme motoru hazır"), h("button", { className: "kucuk", onclick: () => uygulama.yenidenBaslat() }, T("Şimdi geç")))
+      : h("div", { className: "ayar" }, T("İndirme motoru"), h("small", {}, motorBilgi.motor ?? T("Hazırlanıyor"))));
+  if (!uygulama?.paylasimAyari) return pencere(T("Ayarlar"), genel);   // paylaş menüsü sadece Android uygulamasında var
+  const ic = h("div", { id: "ayar-ic" }, genel), bolumler = [[T("Genel"), () => genel], [T("Paylaşım"), paylasimBolumu]].map(([ad, icerik], n) => {
     const d = h("button", { onclick: () => { ic.replaceChildren(icerik()); bolumler.forEach(b => b.setAttribute("aria-selected", b === d)); } }, ad);
     d.setAttribute("role", "tab"); d.setAttribute("aria-controls", "ayar-ic"); d.setAttribute("aria-selected", !n); return d;
   }), cubuk = h("div", { className: "bolumler" }, ...bolumler);
   ic.setAttribute("role", "tabpanel"); cubuk.setAttribute("role", "tablist");
   cubuk.onkeydown = e => { if (/^Arrow(Left|Right)$/.test(e.key)) { const b = bolumler.find(x => x !== document.activeElement); b.focus(); b.click(); } };
-  pencere("Ayarlar", cubuk, ic);
+  pencere(T("Ayarlar"), cubuk, ic);
 };
 
 /* ---- açılış ---- */
@@ -645,7 +680,7 @@ async function yenile() {
   clearTimeout(sayac);
   let veri;
   try {
-    veri = await (await fetch("/api/durum")).json();
+    veri = await (await iste("/api/durum")).json();
     if (veri.gecmis_no !== gecmisNo) { gecmis = await (await fetch("/api/gecmis")).json(); gecmisNo = veri.gecmis_no; gecmisiCiz(); }
   } catch { sayac = setTimeout(yenile, 3000); return; }
   sonIsler = veri.isler; motorBilgi = veri;
@@ -659,6 +694,7 @@ async function yenile() {
 }
 document.addEventListener("visibilitychange", () => { if (!document.hidden) { onePlana = true; yenile(); } });
 
+dilUygula();
 tasarimUygula(window.TASARIM);
 secimiGoster();
 yenile().finally(() => { if (!yerliAcilis) setTimeout(acilisiBitir, Math.max(0, 1100 - (performance.now() - basladi))); });

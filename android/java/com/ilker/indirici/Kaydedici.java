@@ -22,6 +22,7 @@ final class Kaydedici {
     static HttpURLConnection baglan(String yol) throws IOException {
         HttpURLConnection b = (HttpURLConnection) new URL(Motor.TEK.kok() + yol).openConnection();
         b.setRequestProperty("Cookie", "anahtar=" + Motor.TEK.anahtar());
+        b.setRequestProperty("X-Dil", Dil.kod());   // motor hata yazılarını bu dilde versin
         b.setConnectTimeout(10000);
         return b;
     }

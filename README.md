@@ -4,7 +4,7 @@
 
 [![Latest release](https://img.shields.io/github/v/release/ilkeerbedir/save-it?label=release&color=e6121c)](https://github.com/ilkeerbedir/save-it/releases/latest) [![License: GPLv3](https://img.shields.io/badge/license-GPLv3-4b4e55)](./LICENSE)
 
-![Save It! on a phone: a video downloading in the Instagram tab, recent downloads in the YouTube and Reddit tabs](./gorseller/kapak.png)
+![Save It! on a phone: a video downloading in the Instagram tab, recent downloads in the YouTube and Reddit tabs](./gorseller/en/kapak.png)
 
 I built Save It! to download videos from YouTube, Instagram, X, TikTok and Reddit in the quality I want, without watching ads.
 
@@ -15,27 +15,28 @@ Copy the link, close Instagram, go to the download app. Honestly, who's going to
 ## Features
 
 - Saves MP4 up to 4K, WebM, or only the sound as MP3. If a video has no WebM version, it saves MP4.
-- Downloads from the Share menu without opening the app. The format and quality for this are in the settings, under "Paylaşım" (Sharing).
+- Downloads from the Share menu without opening the app. The format and quality for this are in the settings, under "Sharing".
 - Keeps downloading when the screen is off or another app is open. If Android closes the app, the download starts again the next time you open it or share a video.
 - Shows the downloads of each platform in its own tab. A dot on a tab means that a video is downloading there or has just arrived.
 - Saves the files to the normal Downloads folder. The app itself only keeps a list of them.
+- The interface is available in English, German and Turkish. It starts in the language of the phone or the browser, and you can change it in the settings.
 
 <table>
 <tr>
-<td width="50%" align="center" valign="top"><b>Share menu</b><br><br><img src="./gorseller/paylas.gif" width="300" alt="Share is tapped in a video app, Save It! is chosen from the menu, and the next video is already playing while the first one downloads"><br>If you choose Save It! under Share, the video downloads in the background and the app doesn't open. This animation is only an illustration, the menu looks different on every phone.</td>
-<td width="50%" align="center" valign="top"><b>Pasting a link</b><br><br><img src="./gorseller/indirme.gif" width="300" alt="A link is pasted, the video downloads and appears in the list"><br>You paste the link and tap the download button. The video then appears in the list of that tab.</td>
+<td width="50%" align="center" valign="top"><b>Share menu</b><br><br><img src="./gorseller/en/paylas.gif" width="300" alt="Share is tapped in a video app, Save It! is chosen from the menu, and the next video is already playing while the first one downloads"><br>If you choose Save It! under Share, the video downloads in the background and the app doesn't open. This animation is only an illustration, the menu looks different on every phone.</td>
+<td width="50%" align="center" valign="top"><b>Pasting a link</b><br><br><img src="./gorseller/en/indirme.gif" width="300" alt="A link is pasted, the video downloads and appears in the list"><br>You paste the link and tap the download button. The video then appears in the list of that tab.</td>
 </tr>
 <tr>
-<td width="50%" align="center" valign="top"><b>The right tab</b><br><br><img src="./gorseller/sekme.gif" width="300" alt="A TikTok link is pasted in the YouTube tab, the app switches to the TikTok tab, and a dot on the tab shows the running download"><br>If the link belongs to another platform, the app switches to the tab of that platform. The dot on a tab shows that a video is downloading there.</td>
-<td width="50%" align="center" valign="top"><b>Only the sound</b><br><br><img src="./gorseller/mp3.gif" width="300" alt="MP3 and 320 kbps are selected, and the sound of a video is downloaded"><br>With MP3 as the format, you choose the sound quality instead of the video quality.</td>
+<td width="50%" align="center" valign="top"><b>The right tab</b><br><br><img src="./gorseller/en/sekme.gif" width="300" alt="A TikTok link is pasted in the YouTube tab, the app switches to the TikTok tab, and a dot on the tab shows the running download"><br>If the link belongs to another platform, the app switches to the tab of that platform. The dot on a tab shows that a video is downloading there.</td>
+<td width="50%" align="center" valign="top"><b>Only the sound</b><br><br><img src="./gorseller/en/mp3.gif" width="300" alt="MP3 and 320 kbps are selected, and the sound of a video is downloaded"><br>With MP3 as the format, you choose the sound quality instead of the video quality.</td>
 </tr>
 <tr>
-<td width="50%" align="center" valign="top"><b>Search</b><br><br><img src="./gorseller/arama.gif" width="300" alt="The word göl (lake) is searched in all downloads, then only the downloads from Reddit are shown"><br>You can see the downloads of all platforms together, search them by title or show only one platform.</td>
-<td width="50%" align="center" valign="top"><b>Settings</b><br><br><img src="./gorseller/ayarlar.gif" width="300" alt="In the Paylaşım (Sharing) tab of the settings, the quality and the format are changed, and Sormadan indir (Download without asking) is turned off and on"><br>The format and quality for videos from the Share menu. If "Sormadan indir" (Download without asking) is off, the app opens and you choose the format there.</td>
+<td width="50%" align="center" valign="top"><b>Search</b><br><br><img src="./gorseller/en/arama.gif" width="300" alt="The word lake is searched in all downloads, then only the downloads from Reddit are shown"><br>You can see the downloads of all platforms together, search them by title or show only one platform.</td>
+<td width="50%" align="center" valign="top"><b>Settings</b><br><br><img src="./gorseller/en/ayarlar.gif" width="300" alt="In the Sharing tab of the settings, the quality and the format are changed, and Download without asking is turned off and on"><br>The format and quality for videos from the Share menu. If "Download without asking" is off, the app opens and you choose the format there.</td>
 </tr>
 </table>
 
-Except for the Share menu, the pictures are from the app itself. The videos in them are samples. The interface is only in Turkish. What changed in each version is in [SURUMLER.md](./SURUMLER.md), also in Turkish.
+Except for the Share menu, the pictures are from the app itself. The videos in them are samples. What changed in each version is in [SURUMLER.md](./SURUMLER.md), in Turkish.
 
 ## Supported links
 
@@ -82,7 +83,7 @@ There is no iPhone app.
 
 The program runs on the computer and you use it in the browser. You need Python 3.10 or newer.
 
-![Save It! on a computer, open in the browser: 4K is selected and two videos download at the same time](./gorseller/bilgisayar.gif)
+![Save It! on a computer, open in the browser: 4K is selected and two videos download at the same time](./gorseller/en/bilgisayar.gif)
 
 On Windows, double-click `video-indirici/baslat.bat`. It installs the packages, updates them on every start and also lets phones on the same Wi-Fi connect.
 
@@ -106,12 +107,12 @@ Then open `http://localhost:8080`.
 
 ## Known limits
 
-- Some videos are only visible with an account. On Android, a "Giriş yap" (Log in) button appears for Instagram, X, TikTok and Reddit. On the computer you need `--tarayici`.
+- Some videos are only visible with an account. On Android, a "Log in" button appears for Instagram, X, TikTok and Reddit. On the computer you need `--tarayici`.
 - When one of the sites changes something, downloads from it can fail until yt-dlp is updated. The Android app looks for a new version by itself.
 
 This is what happens on the phone when a video needs an account. After you log in, the download starts again by itself. The login page that opens in between is not in the animation.
 
-<img src="./gorseller/giris.gif" width="300" alt="A video on X needs an account, the Giriş yap (Log in) button is tapped and the download starts again">
+<img src="./gorseller/en/giris.gif" width="300" alt="A video on X needs an account, the Log in button is tapped and the download starts again">
 
 ## Folders
 
@@ -120,6 +121,7 @@ This is what happens on the phone when a video needs an account. After you log i
 | `video-indirici/video_indirici.py` | The Python program that reads the link, downloads the video and keeps the list |
 | `video-indirici/arayuz/` | The interface (HTML, CSS, JavaScript), fonts and logo |
 | `video-indirici/arayuz/tasarim.js` | Colors, tabs, texts and tab icons |
+| `video-indirici/arayuz/diller.js` | The English and German translations |
 | `android/java/` | The Android screen, the Share menu, background downloads and notifications |
 | `android/python/` | The part that runs on the phone, the yt-dlp updater and the browser-like connection |
 | `android/derle.sh` | The script that builds the APK (Linux) |

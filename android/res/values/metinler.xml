@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Dili desteklenmeyen telefonda İngilizce görünür. -->
+    <string name="ilk_acilis">The first start can take a little longer</string>
+    <string name="yeniden_dene">Try again</string>
+    <string name="giris_anlat">Log in to your account, then tap “I’m logged in”</string>
+    <string name="giris_yaptim">I’m logged in</string>
+    <string name="giris_yok">You don’t seem to be logged in yet</string>
+    <string name="giris_kaydedilemedi">The login couldn’t be saved, try again</string>
+    <string name="link_yok">There is no link here</string>
+    <string name="indiriyor">Save It! is downloading</string>
+    <string name="zaten_iniyor">This video is already downloading</string>
+    <string name="kanal_suren">Running downloads</string>
+    <string name="kanal_biten">Finished downloads</string>
+    <string name="kaydedildi">Saved to the Downloads folder</string>
+    <string name="inmedi">The video didn’t download</string>
+    <string name="hazirlaniyor">Preparing</string>
+    <string name="araniyor">Looking for the video</string>
+    <string name="cok_video">%1$d videos are downloading</string>
+    <string name="sorun">Something went wrong. Tap to try again.</string>
+    <string name="nerede">%1$s, in the Downloads folder</string>
+    <string name="dosya_kaydedilemedi">The file couldn’t be saved. Make sure there is free space on the phone.</string>
+    <string name="baslamadi">The download didn’t start.</string>
+    <string name="indirilemedi">The download failed.</string>
+    <string name="motor_acilamadi">The engine couldn’t start: %1$s</string>
+    <string name="motor_durdu">The engine stopped (code %1$d).</string>
+</resources>
